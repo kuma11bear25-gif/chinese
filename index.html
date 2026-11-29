@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>中国語単語クイズ</title>
-  <link rel="stylesheet" href="style.css?v=20261129e">
+  <link rel="stylesheet" href="style.css?v=20261129f">
 </head>
 <body>
   <header>
@@ -20,10 +20,12 @@
 
       <h2>問題タイプ</h2>
       <div class="option-grid three" id="kindList">
-        <label class="option"><input type="radio" name="kind" value="word" checked><span>単語<small id="kindWord"></small></span></label>
-        <label class="option"><input type="radio" name="kind" value="phrase"><span>フレーズ<small id="kindPhrase"></small></span></label>
-        <label class="option"><input type="radio" name="kind" value="sentence"><span>文章<small id="kindSentence"></small></span></label>
+        <label class="option"><input type="radio" name="kind" value="word" checked><span>単語</span></label>
+        <label class="option"><input type="radio" name="kind" value="phrase"><span>フレーズ</span></label>
+        <label class="option"><input type="radio" name="kind" value="sentence"><span>文章</span></label>
       </div>
+
+      <div id="progressBox" class="progress-box"></div>
 
       <button id="nextSetupBtn" class="primary">次へ</button>
 
@@ -122,10 +124,10 @@
     </section>
   </main>
 
-  <script src="words.js?v=20261129e"></script>
-  <script src="idioms.js?v=20261129e"></script>
-  <script src="sentences.js?v=20261129e"></script>
-  <script src="phrases.js?v=20261129e"></script>
-  <script src="app.js?v=20261129e"></script>
+  <script src="words.js?v=20261129f"></script>
+  <script src="idioms.js?v=20261129f"></script>
+  <script src="sentences.js?v=20261129f"></script>
+  <script src="phrases.js?v=20261129f"></script>
+  <script src="app.js?v=20261129f"></script>
 </body>
 </html>

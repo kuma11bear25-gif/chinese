@@ -184,14 +184,21 @@
   // 1枚目：級と「単語・フレーズ・文章」
   const renderMenu = () => {
     const level = selected("level");
-    const countText = (items) => {
-      const n = { new: 0, weak: 0, learned: 0, perfect: 0 };
-      for (const w of items) n[levelOf(w)] += 1;
-      return `問題数：${items.length}\n未学習：${n.new}\n苦手：${n.weak}\n覚えた：${n.learned}\n完璧：${n.perfect}`;
-    };
-    $("kindWord").textContent = countText(wordsOf(level, "all"));
-    $("kindPhrase").textContent = countText(phrasesOf(level));
-    $("kindSentence").textContent = countText(sentencesOf(level));
+    // 選んだ級・問題タイプの習熟度を、ボタンの下にまとめて表示する
+    const kind = selected("kind");
+    const items = kind === "phrase" ? phrasesOf(level) : kind === "sentence" ? sentencesOf(level) : wordsOf(level, "all");
+    const n = { new: 0, weak: 0, learned: 0, perfect: 0 };
+    for (const w of items) n[levelOf(w)] += 1;
+    const box = $("progressBox");
+    box.innerHTML = "";
+    box.appendChild(el("p", "progress-title", `${LEVELS[level].label}・${KIND_LABELS[kind]}`));
+    const row = el("div", "progress-row");
+    for (const [label, num, cls] of [["問題数", items.length, "total"], ["未学習", n.new, "new"], ["苦手", n.weak, "weak"], ["覚えた", n.learned, "learned"], ["完璧", n.perfect, "perfect"]]) {
+      const cell = el("div", `progress-cell ${cls}`);
+      cell.append(el("span", "progress-num", String(num)), el("span", "progress-label", label));
+      row.appendChild(cell);
+    }
+    box.appendChild(row);
     const totalCorrect = Object.values(stats).reduce((n, s) => n + s.c, 0);
     const totalAnswered = Object.values(stats).reduce((n, s) => n + s.a, 0);
     $("totalStats").textContent = `累計 正解 ${totalCorrect} / 回答 ${totalAnswered}`;
@@ -686,6 +693,7 @@
   $("speakBtn").addEventListener("click", () => speak(quiz.questions[quiz.index].zh));
   $("slowBtn").addEventListener("click", () => speak(quiz.questions[quiz.index].zh, 0.55));
   $("nextSetupBtn").addEventListener("click", () => show("setup"));
+  document.querySelectorAll('input[name="kind"]').forEach((r) => r.addEventListener("change", renderMenu));
   $("nextBtn").addEventListener("click", nextQuestion);
   $("retryBtn").addEventListener("click", () => startQuiz(shuffle(quiz.questions), quiz.settings));
   $("retryMissedBtn").addEventListener("click", () => startQuiz(shuffle(quiz.missed), quiz.settings));

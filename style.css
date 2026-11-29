@@ -161,9 +161,16 @@ button:disabled { cursor: default; }
 .setup-title small { display: block; font-weight: normal; color: var(--muted); font-size: .85rem; }
 .question.ja { font-size: 1.6rem; line-height: 1.4; }
 .choice.zh-choice { font-size: 1.3rem; }
-#kindList small { white-space: pre-line; }
 #learnList .option span { padding: 12px 2px; white-space: nowrap; }
 #categoryList .option span { padding: 10px 2px; }
 #categoryList small { white-space: pre-line; }
-#kindList small { text-align: left; display: inline-block; margin-top: 4px; font-size: .78rem; line-height: 1.45; }
-#kindList .option span { padding: 12px 2px; }
+.progress-box { margin-top: 16px; background: var(--card); border-radius: 12px; padding: 12px 8px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.progress-title { margin: 0 0 8px; text-align: center; font-weight: bold; }
+.progress-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; text-align: center; }
+.progress-cell { display: flex; flex-direction: column; }
+.progress-num { font-size: 1.4rem; font-weight: bold; font-variant-numeric: tabular-nums; }
+.progress-label { font-size: .8rem; color: var(--muted); }
+.progress-cell.weak .progress-num { color: var(--ng); }
+.progress-cell.learned .progress-num { color: #1a73e8; }
+.progress-cell.perfect .progress-num { color: var(--ok); }
+.progress-cell.total { border-right: 1px solid var(--border); }

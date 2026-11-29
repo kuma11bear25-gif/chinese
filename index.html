@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>中国語単語クイズ</title>
-  <link rel="stylesheet" href="style.css?v=20261125c">
+  <link rel="stylesheet" href="style.css?v=20261129a">
 </head>
 <body>
   <header>
@@ -13,36 +13,56 @@
   </header>
 
   <main>
-    <!-- メニュー画面 -->
+    <!-- メニュー画面（1/2）：級と出題内容 -->
     <section id="menu">
       <h2>1. HSKの級を選ぶ</h2>
       <div id="levelList" class="option-grid three"></div>
 
-      <h2>2. 出題モードを選ぶ</h2>
-      <div class="option-grid" id="modeList">
-        <label class="option"><input type="radio" name="mode" value="audio" checked><span>単語の聞き取り</span></label>
-        <label class="option"><input type="radio" name="mode" value="phrase"><span>フレーズの聞き取り</span></label>
-        <label class="option"><input type="radio" name="mode" value="sentence"><span>文章の聞き取り<small>選択肢なしのみ</small></span></label>
+      <h2>2. 単語・フレーズ・文章を選ぶ</h2>
+      <div class="option-grid three" id="kindList">
+        <label class="option"><input type="radio" name="kind" value="word" checked><span>単語<small id="kindWord"></small></span></label>
+        <label class="option"><input type="radio" name="kind" value="phrase"><span>フレーズ<small id="kindPhrase"></small></span></label>
+        <label class="option"><input type="radio" name="kind" value="sentence"><span>文章<small id="kindSentence"></small></span></label>
       </div>
 
-      <h2>3. 回答方法を選ぶ</h2>
+      <button id="nextSetupBtn" class="primary">次へ</button>
+
+      <div class="menu-footer">
+        <button id="listBtn" class="link-btn">単語・フレーズ・文章一覧／正解回数を見る</button>
+        <span id="totalStats"></span>
+      </div>
+    </section>
+
+    <!-- メニュー画面（2/2）：学習方法 -->
+    <section id="setup" class="hidden">
+      <p id="setupTitle" class="setup-title"></p>
+
+      <h2>学習モード</h2>
+      <div class="option-grid three" id="learnList">
+        <label class="option"><input type="radio" name="learn" value="zh2ja" checked><span>中日<small>漢字→意味</small></span></label>
+        <label class="option"><input type="radio" name="learn" value="ja2zh"><span>日中<small>意味→漢字</small></span></label>
+        <label class="option"><input type="radio" name="learn" value="listen"><span>リスニング<small>音声→意味</small></span></label>
+      </div>
+
+      <h2>出題モード</h2>
       <div class="option-grid" id="styleList">
         <label class="option"><input type="radio" name="style" value="choice" checked><span>選択肢あり</span></label>
         <label class="option"><input type="radio" name="style" value="self"><span>選択肢なし</span></label>
       </div>
+      <p id="styleNote" class="note hidden">文章は選択肢なしのみです</p>
 
       <div id="categoryBlock">
-        <h2>4. 品詞を選ぶ</h2>
+        <h2>品詞</h2>
         <div id="categoryList" class="option-grid"></div>
       </div>
 
-      <h2 id="countHeading">5. 問題数</h2>
+      <h2>問題数</h2>
       <div class="option-grid three" id="countList">
         <label class="option"><input type="radio" name="count" value="10" checked><span>10問</span></label>
         <label class="option"><input type="radio" name="count" value="20"><span>20問</span></label>
         <label class="option"><input type="radio" name="count" value="0"><span>全問</span></label>
       </div>
-      <label class="check"><input type="checkbox" id="weakFirst"> 正解回数の少ない単語を優先する</label>
+      <label class="check"><input type="checkbox" id="weakFirst"> 正解回数の少ない問題を優先する</label>
       <label class="check">
         正解
         <select id="hideAfter">
@@ -58,11 +78,6 @@
       <p id="poolNote" class="note"></p>
 
       <button id="startBtn" class="primary">スタート</button>
-
-      <div class="menu-footer">
-        <button id="listBtn" class="link-btn">単語・フレーズ・文章一覧／正解回数を見る</button>
-        <span id="totalStats"></span>
-      </div>
     </section>
 
     <!-- クイズ画面 -->
@@ -107,10 +122,10 @@
     </section>
   </main>
 
-  <script src="words.js?v=20261125c"></script>
-  <script src="idioms.js?v=20261125c"></script>
-  <script src="sentences.js?v=20261125c"></script>
-  <script src="phrases.js?v=20261125c"></script>
-  <script src="app.js?v=20261125c"></script>
+  <script src="words.js?v=20261129a"></script>
+  <script src="idioms.js?v=20261129a"></script>
+  <script src="sentences.js?v=20261129a"></script>
+  <script src="phrases.js?v=20261129a"></script>
+  <script src="app.js?v=20261129a"></script>
 </body>
 </html>

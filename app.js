@@ -3,9 +3,10 @@
 
   const STORAGE_KEY = "zh-vocab-stats-v1";
   const CHOICE_COUNT = 4;
-  // 出題形式：audio＝単語の聞き取り、phrase＝フレーズの聞き取り
-  // 出題モード（何を聞くか）と回答方法（選択肢あり／なし）は別々に選ぶ
-  const MODE_LABELS = { audio: "単語の聞き取り", phrase: "フレーズの聞き取り", sentence: "文章の聞き取り" };
+  // 出題の内容（単語・フレーズ・文章）、学習モード（中日・日中・リスニング）、
+  // 出題モード（選択肢あり／なし）はそれぞれ別々に選ぶ
+  const KIND_LABELS = { word: "単語", phrase: "フレーズ", sentence: "文章" };
+  const LEARN_LABELS = { zh2ja: "中日", ja2zh: "日中", listen: "リスニング" };
   const STYLE_LABELS = { choice: "選択肢あり", self: "選択肢なし" };
 
   const $ = (id) => document.getElementById(id);
@@ -51,12 +52,10 @@
     });
   }
   const sentencesOf = (level) => STCS.filter((w) => w.level === level);
-  // 出題モードごとの「〜の」表示名と出題元
-  const UNIT = { audio: "単語", phrase: "フレーズ", sentence: "文章" };
   // 問題の種類（単語・フレーズ・文章）は問題そのものから決める
-  const qMode = (q) => (q.cat === "phrase" ? "phrase" : q.cat === "sentence" ? "sentence" : "audio");
+  const qKind = (q) => (q.cat === "phrase" ? "phrase" : q.cat === "sentence" ? "sentence" : "word");
   // 文章は常に選択肢なし
-  const qStyle = (q) => (qMode(q) === "sentence" ? "self" : quiz.style);
+  const qStyle = (q) => (qKind(q) === "sentence" ? "self" : quiz.style);
 
   const BY_KEY = new Map([...ALL, ...PHRS, ...DECOYS, ...STCS].map((w) => [w.key, w]));
 
@@ -158,11 +157,12 @@
   };
 
   // ---------- 画面切り替え ----------
-  const SCREENS = ["menu", "quiz", "result", "list"];
+  const SCREENS = ["menu", "setup", "quiz", "result", "list"];
   const show = (name) => {
     SCREENS.forEach((s) => $(s).classList.toggle("hidden", s !== name));
     $("homeBtn").classList.toggle("hidden", name === "menu");
     if (name === "menu") renderMenu();
+    if (name === "setup") renderSetup();
     window.scrollTo(0, 0);
   };
 
@@ -170,10 +170,27 @@
   const categoryKeys = ["all", ...CATS];
   const catLabel = (cat) => (cat === "all" ? "すべて" : CATEGORY_LABELS[cat]);
 
+  // 1枚目：級と「単語・フレーズ・文章」
   const renderMenu = () => {
-    const box = $("categoryList");
     const level = selected("level");
-    // その級に単語がある品詞だけを表示
+    const countText = (items, unit) => `${items.length}${unit}\n正解済 ${items.filter((w) => statOf(w).c > 0).length}`;
+    $("kindWord").textContent = countText(wordsOf(level, "all"), "語");
+    $("kindPhrase").textContent = countText(phrasesOf(level), "問");
+    $("kindSentence").textContent = countText(sentencesOf(level), "文");
+    const totalCorrect = Object.values(stats).reduce((n, s) => n + s.c, 0);
+    const totalAnswered = Object.values(stats).reduce((n, s) => n + s.a, 0);
+    $("totalStats").textContent = `累計 正解 ${totalCorrect} / 回答 ${totalAnswered}`;
+  };
+
+  // 2枚目：学習モード・出題モード・品詞・問題数
+  let styleBeforeSentence = "choice";
+  const renderSetup = () => {
+    const level = selected("level");
+    const kind = selected("kind");
+    $("setupTitle").textContent = `${LEVELS[level].label}・${KIND_LABELS[kind]}`;
+    // 品詞は単語のときだけ。その級に単語がある品詞だけを表示
+    $("categoryBlock").classList.toggle("hidden", kind !== "word");
+    const box = $("categoryList");
     const cats = categoryKeys.filter((cat) => wordsOf(level, cat).length > 0);
     let checked = box.querySelector("input:checked")?.value;
     if (!cats.includes(checked)) checked = "all";
@@ -192,29 +209,29 @@
       label.append(input, span);
       box.appendChild(label);
     }
-    // フレーズ・文章の聞き取りでは品詞の選択は使わない
-    const mode = selected("mode");
-    const phraseMode = mode === "phrase" || mode === "sentence";
-    $("categoryBlock").classList.toggle("hidden", phraseMode);
-    $("countHeading").textContent = phraseMode ? "4. 問題数" : "5. 問題数";
-    // 文章の聞き取りは「選択肢なし」だけ：選択肢ありを選べないようにする
+    // 文章は「選択肢なし」だけ：選択肢ありを選べないようにする
+    // （単語・フレーズに戻ったときは、それまで選んでいた方に戻す）
     const choiceInput = document.querySelector('input[name="style"][value="choice"]');
-    choiceInput.disabled = mode === "sentence";
-    if (mode === "sentence") document.querySelector('input[name="style"][value="self"]').checked = true;
-    const totalCorrect = Object.values(stats).reduce((n, s) => n + s.c, 0);
-    const totalAnswered = Object.values(stats).reduce((n, s) => n + s.a, 0);
-    $("totalStats").textContent = `累計 正解 ${totalCorrect} / 回答 ${totalAnswered}`;
+    const selfInput = document.querySelector('input[name="style"][value="self"]');
+    if (kind === "sentence" && !choiceInput.disabled) {
+      styleBeforeSentence = selected("style");
+      selfInput.checked = true;
+    } else if (kind !== "sentence" && choiceInput.disabled) {
+      (styleBeforeSentence === "self" ? selfInput : choiceInput).checked = true;
+    }
+    choiceInput.disabled = kind === "sentence";
+    $("styleNote").classList.toggle("hidden", kind !== "sentence");
     renderPoolNote();
   };
 
   const selected = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
 
   // ---------- クイズ ----------
-  let quiz = null; // {mode, cat, questions, index, correct, missed, answered}
+  let quiz = null; // {kind, learn, style, cat, questions, index, correct, missed, answered}
 
-  const startQuiz = (questions, mode, cat, style) => {
+  const startQuiz = (questions, settings) => {
     if (questions.length === 0) return;
-    quiz = { mode, cat, style, questions, index: 0, correct: 0, missed: [], answered: false };
+    quiz = { ...settings, settings, questions, index: 0, correct: 0, missed: [], answered: false };
     show("quiz");
     renderQuestion();
   };
@@ -226,8 +243,8 @@
   // メニューで選んでいる級・モード・品詞の出題候補（正解回数で除外する前）
   const menuCandidates = () => {
     const level = selected("level");
-    if (selected("mode") === "phrase") return phrasesOf(level);
-    if (selected("mode") === "sentence") return sentencesOf(level);
+    if (selected("kind") === "phrase") return phrasesOf(level);
+    if (selected("kind") === "sentence") return sentencesOf(level);
     const cat = document.querySelector('input[name="category"]:checked')?.value || "all";
     return wordsOf(level, cat);
   };
@@ -241,11 +258,12 @@
 
   const startFromMenu = () => {
     const level = selected("level");
-    const cat = selected("category");
-    const mode = selected("mode");
+    const kind = selected("kind");
+    const cat = kind === "word" ? selected("category") : "all";
+    const learn = selected("learn");
     const count = Number(selected("count"));
-    const style = selected("style");
-    const source = mode === "phrase" ? phrasesOf(level) : mode === "sentence" ? sentencesOf(level) : wordsOf(level, cat);
+    const style = kind === "sentence" ? "self" : selected("style");
+    const source = kind === "phrase" ? phrasesOf(level) : kind === "sentence" ? sentencesOf(level) : wordsOf(level, cat);
     let pool = shuffle(source.filter(isEligible));
     if (pool.length === 0) {
       alert(`正解${hideAfter()}回以上の問題を除くと、出題できる問題がありません。\n「制限なし」にするか、回数を増やしてください。`);
@@ -256,7 +274,7 @@
       pool.sort((a, b) => statOf(a).c - statOf(b).c);
     }
     if (count > 0) pool = pool.slice(0, count);
-    startQuiz(shuffle(pool), mode, cat, style);
+    startQuiz(shuffle(pool), { kind, learn, style, cat });
   };
 
   // ---------- 発音の近さ ----------
@@ -322,9 +340,16 @@
     return pa.plain === pb.plain && pa.tones === pb.tones;
   };
 
-  const makeChoices = (answer, mode) => {
+  // 中日・日中では、字の重なる語ほど見た目で紛らわしいので近いものとして扱う
+  const lookDistance = (a, b) => {
+    const shared = new Set([...a.zh].filter((ch) => b.zh.includes(ch))).size;
+    return soundDistance(a, b) - shared * 8;
+  };
+
+  const makeChoices = (answer, kind, learn) => {
+    const dist = learn === "listen" ? soundDistance : lookDistance;
     const picks = [answer];
-    if (mode === "phrase") {
+    if (kind === "phrase") {
       // フレーズごとに用意した「発音の似たダミー」を優先して使う。
       // 足りない分は、発音の近い別のフレーズ（他の問題のフレーズとそのダミー）から補う。
       // 正解フレーズの一部になっている語（例：很漂亮 に対する 漂亮）は紛らわしいので除外する。
@@ -337,7 +362,7 @@
       }
       if (picks.length < CHOICE_COUNT) {
         const ranked = [...PHRS, ...DECOYS]
-          .map((w) => ({ w, d: soundDistance(answer, w) }))
+          .map((w) => ({ w, d: dist(answer, w) }))
           .sort((x, y) => x.d - y.d)
           .map((x) => x.w);
         const top = shuffle(ranked.slice(0, 8));
@@ -355,11 +380,11 @@
     const group = groupOf(answer.cat);
     const ranked = shuffle(ALL)
       .filter((w) => w.key !== answer.key && groupOf(w.cat) === group)
-      .map((w) => ({ w, d: soundDistance(answer, w) }))
+      .map((w) => ({ w, d: dist(answer, w) }))
       .sort((x, y) => x.d - y.d);
     const top = shuffle(ranked.slice(0, (CHOICE_COUNT - 1) * 2).map((x) => x.w));
     const others = ALL.filter((w) => groupOf(w.cat) !== group)
-      .map((w) => ({ w, d: soundDistance(answer, w) }))
+      .map((w) => ({ w, d: dist(answer, w) }))
       .sort((x, y) => x.d - y.d)
       .map((x) => x.w);
     for (const w of [...top, ...ranked.map((x) => x.w), ...others]) {
@@ -369,22 +394,51 @@
     return shuffle(picks);
   };
 
+  // 問題文の表示：中日＝中国語、日中＝意味、リスニング＝伏せて音声だけ
+  const setPrompt = (q) => {
+    const qEl = $("question");
+    qEl.classList.remove("sentence", "ja");
+    if (quiz.learn === "ja2zh") {
+      qEl.textContent = q.ja;
+      qEl.classList.add("ja");
+    } else if (quiz.learn === "zh2ja") {
+      qEl.textContent = q.zh;
+      qEl.classList.toggle("sentence", qKind(q) === "sentence");
+    } else {
+      qEl.textContent = "？";
+    }
+  };
+  // 回答後：漢字・ピンイン・意味をまとめて表示し、音声も流す
+  const revealAnswer = (q) => {
+    $("question").textContent = q.zh;
+    $("question").classList.remove("ja");
+    // 文章は長いので文字を小さめにし、ピンインと意味は改行して表示
+    $("question").classList.toggle("sentence", qKind(q) === "sentence");
+    $("pinyin").textContent = qKind(q) === "sentence" ? `${q.py}\n${q.ja}` : `${q.py}　${q.ja}`;
+    $("speakBtn").classList.remove("hidden");
+    $("slowBtn").classList.remove("hidden");
+    if (quiz.learn !== "listen") speak(q.zh);
+  };
+
   const renderQuestion = () => {
     const q = quiz.questions[quiz.index];
-    const mode = qMode(q);
+    const kind = qKind(q);
     const style = qStyle(q);
     quiz.answered = false;
 
     // 「1 / 10」が途中で折り返されないよう、番号部分は改行しない要素に入れる
-    $("progress").textContent = `${LEVELS[q.level].label}・${MODE_LABELS[quiz.mode]}（${STYLE_LABELS[quiz.style]}）　`;
+    $("progress").textContent = `${LEVELS[q.level].label}・${KIND_LABELS[kind]}・${LEARN_LABELS[quiz.learn]}（${STYLE_LABELS[style]}）　`;
     $("progress").appendChild(el("span", "nowrap", `${quiz.index + 1} / ${quiz.questions.length}`));
     $("score").textContent = `正解 ${quiz.correct}`;
 
-    $("question").textContent = "？";
+    setPrompt(q);
     $("pinyin").textContent = "";
+    // 音声ボタンはリスニングのときだけ最初から出す（中日・日中では答えのヒントになるため回答後に出す）
+    const listen = quiz.learn === "listen";
+    $("speakBtn").classList.toggle("hidden", !listen);
+    $("slowBtn").classList.toggle("hidden", !listen);
     const s = statOf(q);
-    $("wordStat").textContent = `この${UNIT[mode]}：正解 ${s.c}回 / 回答 ${s.a}回`;
-    $("question").classList.remove("sentence");
+    $("wordStat").textContent = `この${KIND_LABELS[kind]}：正解 ${s.c}回 / 回答 ${s.a}回`;
     $("feedback").textContent = "";
     $("feedback").className = "feedback";
     $("nextBtn").classList.add("hidden");
@@ -393,17 +447,19 @@
     box.innerHTML = "";
     box.classList.toggle("self", style === "self");
     if (style === "self") {
-      // 選択肢なし：聞いて「わかる／わからない」を自分で判定し、その後に答えを表示
+      // 選択肢なし：「わかる／わからない」を自分で判定し、その後に答えを表示
       const know = el("button", "choice self-know", "○ わかる");
       know.addEventListener("click", () => revealSelf(true));
       const dunno = el("button", "choice self-dunno", "？ わからない");
       dunno.addEventListener("click", () => revealSelf(false));
       box.append(know, dunno);
-      speak(q.zh);
+      if (listen) speak(q.zh);
       return;
     }
-    for (const w of makeChoices(q, mode)) {
-      const b = el("button", "choice", w.ja);
+    const zhChoice = quiz.learn === "ja2zh";
+    for (const w of makeChoices(q, kind, quiz.learn)) {
+      // 日中は中国語を選ぶ、それ以外は意味を選ぶ
+      const b = el("button", zhChoice ? "choice zh-choice" : "choice", zhChoice ? w.zh : w.ja);
       b.dataset.key = w.key;
       b.addEventListener("click", () => answer(w, b));
       box.appendChild(b);
@@ -413,7 +469,7 @@
     unknown.addEventListener("click", () => answer(null, unknown));
     box.appendChild(unknown);
 
-    speak(q.zh);
+    if (listen) speak(q.zh);
   };
 
   const answer = (picked, btn) => {
@@ -436,15 +492,13 @@
       if (!b.dataset.key) return; // 「わからない」ボタン
       const w = BY_KEY.get(b.dataset.key);
       if (w.key === q.key) b.classList.add("correct");
-      // 発音の違いが分かるように中国語とピンインも表示
-      b.appendChild(el("span", "sub", `${w.zh}  ${w.py}`));
+      // 違いが分かるように、選択肢に出ていなかった情報も表示
+      b.appendChild(el("span", "sub", quiz.learn === "ja2zh" ? `${w.py}  ${w.ja}` : `${w.zh}  ${w.py}`));
     });
 
-    // 回答後は漢字・ピンイン・意味をまとめて表示
-    $("question").textContent = q.zh;
-    $("pinyin").textContent = `${q.py}　${q.ja}`;
+    revealAnswer(q);
     const s = statOf(q);
-    $("wordStat").textContent = (qMode(q) === "phrase"
+    $("wordStat").textContent = (qKind(q) === "phrase"
       ? `使っている単語：${q.point}\nこのフレーズ：正解 ${s.c}回 / 回答 ${s.a}回`
       : `この単語：正解 ${s.c}回 / 回答 ${s.a}回`);
     $("score").textContent = `正解 ${quiz.correct}`;
@@ -469,15 +523,12 @@
     if (knew) quiz.correct += 1;
     else quiz.missed.push(q);
 
-    $("question").textContent = q.zh;
-    // 文章は長いので文字を小さめにし、ピンインと意味は改行して表示
-    $("question").classList.toggle("sentence", qMode(q) === "sentence");
-    $("pinyin").textContent = qMode(q) === "sentence" ? `${q.py}\n${q.ja}` : `${q.py}　${q.ja}`;
+    revealAnswer(q);
     const showStat = () => {
       const s = statOf(q);
-      $("wordStat").textContent = (qMode(q) === "phrase"
+      $("wordStat").textContent = (qKind(q) === "phrase"
         ? `使っている単語：${q.point}\nこのフレーズ：わかった ${s.c}回 / 回答 ${s.a}回`
-        : qMode(q) === "sentence"
+        : qKind(q) === "sentence"
         ? `ポイント：${q.point}\nこの文章：わかった ${s.c}回 / 回答 ${s.a}回`
         : `この単語：わかった ${s.c}回 / 回答 ${s.a}回`);
       $("score").textContent = `正解 ${quiz.correct}`;
@@ -488,7 +539,9 @@
     box.innerHTML = "";
     const fb = $("feedback");
     if (knew) {
-      fb.textContent = "○ わかった ― 意味が合っていたか確認しましょう";
+      fb.textContent = quiz.learn === "ja2zh"
+        ? "○ わかった ― 中国語が合っていたか確認しましょう"
+        : "○ わかった ― 意味が合っていたか確認しましょう";
       fb.className = "feedback ok";
       // 答えを見て違っていたら、不正解に付け替えられる
       const wrong = el("button", "choice self-wrong", "× 違っていた（不正解にする）");
@@ -609,18 +662,16 @@
     input.value = lv;
     input.checked = i === 0;
     input.addEventListener("change", renderMenu);
-    const span = el("span", null, label);
-    span.appendChild(el("small", null, `${wordsOf(lv, "all").length}語・${phrasesOf(lv).length}句・${sentencesOf(lv).length}文`));
-    wrap.append(input, span);
+    wrap.append(input, el("span", null, label));
     $("levelList").appendChild(wrap);
   });
   $("homeBtn").addEventListener("click", () => show("menu"));
   $("speakBtn").addEventListener("click", () => speak(quiz.questions[quiz.index].zh));
   $("slowBtn").addEventListener("click", () => speak(quiz.questions[quiz.index].zh, 0.55));
-  document.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener("change", renderMenu));
+  $("nextSetupBtn").addEventListener("click", () => show("setup"));
   $("nextBtn").addEventListener("click", nextQuestion);
-  $("retryBtn").addEventListener("click", () => startQuiz(shuffle(quiz.questions), quiz.mode, quiz.cat, quiz.style));
-  $("retryMissedBtn").addEventListener("click", () => startQuiz(shuffle(quiz.missed), quiz.mode, quiz.cat, quiz.style));
+  $("retryBtn").addEventListener("click", () => startQuiz(shuffle(quiz.questions), quiz.settings));
+  $("retryMissedBtn").addEventListener("click", () => startQuiz(shuffle(quiz.missed), quiz.settings));
   $("listBtn").addEventListener("click", () => { renderList(); show("list"); });
   $("resetBtn").addEventListener("click", () => {
     if (!confirm("すべての正解回数をリセットしますか？")) return;

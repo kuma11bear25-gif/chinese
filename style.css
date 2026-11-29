@@ -157,3 +157,9 @@ button:disabled { cursor: default; }
 .stats-table .play, .tabs button { -webkit-tap-highlight-color: transparent; }
 .question.sentence { font-size: 1.6rem; line-height: 1.5; }
 .question.sentence + .pinyin { font-size: 1.05rem; }
+.setup-title { margin: 0; font-weight: bold; font-size: 1.1rem; }
+.setup-title small { display: block; font-weight: normal; color: var(--muted); font-size: .85rem; }
+.question.ja { font-size: 1.6rem; line-height: 1.4; }
+.choice.zh-choice { font-size: 1.3rem; }
+#kindList small { white-space: pre-line; }
+#learnList .option span { padding: 12px 2px; white-space: nowrap; }

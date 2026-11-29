@@ -89,15 +89,7 @@
     if (changed) saveStats();
   })();
   const statOf = (w) => stats[w.key] || { c: 0, a: 0 };
-  // 習熟度：未学習（未回答）・苦手（前回不正解）・覚えた（前回正解）・完璧（2回以上連続正解）
-  // l＝前回正解したか、r＝連続正解回数。この項目がない以前の記録は、正解したことがあれば「覚えた」とみなす
-  const levelOf = (w) => {
-    const s = statOf(w);
-    if (s.a === 0) return "new";
-    const last = s.l !== undefined ? s.l : s.c > 0;
-    if (!last) return "weak";
-    return (s.r || 1) >= 2 ? "perfect" : "learned";
-  };
+  // l＝前回正解したか、r＝連続正解回数
   const record = (w, correct) => {
     const s = statOf(w);
     s.a += 1;
@@ -184,21 +176,9 @@
   // 1枚目：級と「単語・フレーズ・文章」
   const renderMenu = () => {
     const level = selected("level");
-    // 選んだ級・問題タイプの習熟度を、ボタンの下にまとめて表示する
-    const kind = selected("kind");
-    const items = kind === "phrase" ? phrasesOf(level) : kind === "sentence" ? sentencesOf(level) : wordsOf(level, "all");
-    const n = { new: 0, weak: 0, learned: 0, perfect: 0 };
-    for (const w of items) n[levelOf(w)] += 1;
-    const box = $("progressBox");
-    box.innerHTML = "";
-    box.appendChild(el("p", "progress-title", `${LEVELS[level].label}・${KIND_LABELS[kind]}`));
-    const row = el("div", "progress-row");
-    for (const [label, num, cls] of [["問題数", items.length, "total"], ["未学習", n.new, "new"], ["苦手", n.weak, "weak"], ["覚えた", n.learned, "learned"], ["完璧", n.perfect, "perfect"]]) {
-      const cell = el("div", `progress-cell ${cls}`);
-      cell.append(el("span", "progress-num", String(num)), el("span", "progress-label", label));
-      row.appendChild(cell);
-    }
-    box.appendChild(row);
+    $("kindWord").textContent = `問題数：${wordsOf(level, "all").length}`;
+    $("kindPhrase").textContent = `問題数：${phrasesOf(level).length}`;
+    $("kindSentence").textContent = `問題数：${sentencesOf(level).length}`;
     const totalCorrect = Object.values(stats).reduce((n, s) => n + s.c, 0);
     const totalAnswered = Object.values(stats).reduce((n, s) => n + s.a, 0);
     $("totalStats").textContent = `累計 正解 ${totalCorrect} / 回答 ${totalAnswered}`;
@@ -693,7 +673,6 @@
   $("speakBtn").addEventListener("click", () => speak(quiz.questions[quiz.index].zh));
   $("slowBtn").addEventListener("click", () => speak(quiz.questions[quiz.index].zh, 0.55));
   $("nextSetupBtn").addEventListener("click", () => show("setup"));
-  document.querySelectorAll('input[name="kind"]').forEach((r) => r.addEventListener("change", renderMenu));
   $("nextBtn").addEventListener("click", nextQuestion);
   $("retryBtn").addEventListener("click", () => startQuiz(shuffle(quiz.questions), quiz.settings));
   $("retryMissedBtn").addEventListener("click", () => startQuiz(shuffle(quiz.missed), quiz.settings));

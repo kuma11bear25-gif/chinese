@@ -89,10 +89,21 @@
     if (changed) saveStats();
   })();
   const statOf = (w) => stats[w.key] || { c: 0, a: 0 };
+  // 習熟度：未学習（未回答）・苦手（前回不正解）・覚えた（前回正解）・完璧（2回以上連続正解）
+  // l＝前回正解したか、r＝連続正解回数。この項目がない以前の記録は、正解したことがあれば「覚えた」とみなす
+  const levelOf = (w) => {
+    const s = statOf(w);
+    if (s.a === 0) return "new";
+    const last = s.l !== undefined ? s.l : s.c > 0;
+    if (!last) return "weak";
+    return (s.r || 1) >= 2 ? "perfect" : "learned";
+  };
   const record = (w, correct) => {
     const s = statOf(w);
     s.a += 1;
     if (correct) s.c += 1;
+    s.l = correct;
+    s.r = correct ? (s.r || 0) + 1 : 0;
     stats[w.key] = s;
     saveStats();
   };
@@ -173,10 +184,14 @@
   // 1枚目：級と「単語・フレーズ・文章」
   const renderMenu = () => {
     const level = selected("level");
-    const countText = (items, unit) => `${items.length}${unit}\n正解済 ${items.filter((w) => statOf(w).c > 0).length}`;
-    $("kindWord").textContent = countText(wordsOf(level, "all"), "語");
-    $("kindPhrase").textContent = countText(phrasesOf(level), "問");
-    $("kindSentence").textContent = countText(sentencesOf(level), "文");
+    const countText = (items) => {
+      const n = { new: 0, weak: 0, learned: 0, perfect: 0 };
+      for (const w of items) n[levelOf(w)] += 1;
+      return `問題数：${items.length}\n未学習：${n.new}\n苦手：${n.weak}\n覚えた：${n.learned}\n完璧：${n.perfect}`;
+    };
+    $("kindWord").textContent = countText(wordsOf(level, "all"));
+    $("kindPhrase").textContent = countText(phrasesOf(level));
+    $("kindSentence").textContent = countText(sentencesOf(level));
     const totalCorrect = Object.values(stats).reduce((n, s) => n + s.c, 0);
     const totalAnswered = Object.values(stats).reduce((n, s) => n + s.a, 0);
     $("totalStats").textContent = `累計 正解 ${totalCorrect} / 回答 ${totalAnswered}`;
@@ -548,6 +563,8 @@
       wrong.addEventListener("click", () => {
         const s = statOf(q);
         s.c = Math.max(0, s.c - 1);
+        s.l = false;
+        s.r = 0;
         stats[q.key] = s;
         saveStats();
         quiz.correct -= 1;

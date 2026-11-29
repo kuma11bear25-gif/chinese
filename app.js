@@ -429,6 +429,7 @@
   };
   // 回答後：漢字・ピンイン・意味をまとめて表示し、音声も流す
   const revealAnswer = (q) => {
+    renderExamples(q);
     $("question").textContent = q.zh;
     $("question").classList.remove("ja");
     // 文章は長いので文字を小さめにし、ピンインと意味は改行して表示
@@ -443,6 +444,52 @@
   const updateBar = () => {
     const done = quiz.index + (quiz.answered ? 1 : 0);
     $("qbarFill").style.width = `${(done / quiz.questions.length) * 100}%`;
+  };
+
+  // ---------- 単語の解説：その単語を使ったフレーズ例・文章例 ----------
+  // フレーズは「使っている単語」に含まれるものを優先。2文字以上の単語は中国語の一致でも探す
+  //（1文字の単語は「会」→「会议」のような誤りが出やすいので一致検索はしない）。
+  // 文章は、見つかったフレーズを含むものを優先し、次に単語そのものを含むもの。
+  // 同じ級のものを先に、次に近い級の順で並べる。
+  const EXAMPLE_COUNT = 2;
+  const byLevelNear = (lv) => (a, b) => Math.abs(a.level - lv) - Math.abs(b.level - lv) || a.level - b.level;
+  const examplesOf = (w) => {
+    const near = byLevelNear(Number(w.level));
+    const pointHas = (p) => p.point.split("＋").includes(w.zh);
+    const textHas = (x) => [...w.zh].length >= 2 && x.zh.includes(w.zh);
+    const phrases = PHRS.filter((p) => pointHas(p) || textHas(p))
+      .sort((a, b) => (pointHas(b) - pointHas(a)) || near(a, b))
+      .slice(0, EXAMPLE_COUNT);
+    const using = PHRS.filter(pointHas); // この単語を「使っている単語」に持つフレーズ
+    const viaPhrase = (s) => using.some((p) => p.level === s.level && s.zh.includes(p.zh));
+    const sentences = STCS.filter((s) => viaPhrase(s) || textHas(s))
+      .sort((a, b) => (viaPhrase(b) - viaPhrase(a)) || near(a, b))
+      .slice(0, EXAMPLE_COUNT);
+    return { phrases, sentences };
+  };
+  const renderExamples = (q) => {
+    const box = $("examples");
+    box.innerHTML = "";
+    if (qKind(q) !== "word") return;
+    const { phrases, sentences } = examplesOf(q);
+    if (phrases.length + sentences.length === 0) return;
+    const section = (title, items) => {
+      if (items.length === 0) return;
+      box.appendChild(el("h3", "examples-title", title));
+      for (const x of items) {
+        const row = el("div", "example");
+        const play = el("button", "play", "🔊");
+        play.title = "音声を再生";
+        play.addEventListener("click", () => speak(x.zh));
+        const text = el("div", "example-text");
+        text.append(el("span", "example-zh", x.zh), el("span", "example-py", x.py), el("span", "example-ja", `${x.ja}（HSK${x.level}級）`));
+        row.append(play, text);
+        box.appendChild(row);
+      }
+    };
+    section("フレーズ例", phrases);
+    section("文章例", sentences);
+    box.classList.remove("hidden");
   };
 
   const renderQuestion = () => {
@@ -471,6 +518,7 @@
     $("wordStat").textContent = `この${KIND_LABELS[kind]}：正解 ${s.c}回 / 回答 ${s.a}回`;
     $("feedback").textContent = "";
     $("feedback").className = "feedback";
+    $("examples").classList.add("hidden");
     $("nextBtn").classList.add("hidden");
 
     const box = $("choices");

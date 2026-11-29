@@ -178,3 +178,12 @@ button:disabled { cursor: default; }
 .info-btn.open .caret { transform: rotate(180deg); }
 .score { color: var(--ok); font-weight: bold; white-space: nowrap; }
 .quiz-detail { color: var(--muted); font-size: .85rem; background: var(--card); border-radius: 8px; padding: 6px 10px; margin-top: 4px; }
+.examples { background: var(--card); border-radius: 12px; padding: 10px 12px; margin-top: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.examples-title { font-size: .85rem; color: var(--muted); margin: 6px 0 4px; }
+.example { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-top: 1px solid var(--border); }
+.examples-title + .example { border-top: none; }
+.example .play { padding: 2px 8px; flex-shrink: 0; -webkit-tap-highlight-color: transparent; }
+.example-text { display: flex; flex-direction: column; min-width: 0; }
+.example-zh { font-size: 1.15rem; font-weight: bold; }
+.example-py { color: var(--accent); font-size: .9rem; }
+.example-ja { font-size: .9rem; }

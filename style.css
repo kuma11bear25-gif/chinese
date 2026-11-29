@@ -165,7 +165,5 @@ button:disabled { cursor: default; }
 #learnList .option span { padding: 12px 2px; white-space: nowrap; }
 #categoryList .option span { padding: 10px 2px; }
 #categoryList small { white-space: pre-line; }
-#levelList { margin-top: 8px; }
-#kindList { margin-top: 20px; }
 #kindList small { text-align: left; display: inline-block; margin-top: 4px; font-size: .78rem; line-height: 1.45; }
 #kindList .option span { padding: 12px 2px; }

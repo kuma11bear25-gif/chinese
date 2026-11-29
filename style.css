@@ -167,3 +167,14 @@ button:disabled { cursor: default; }
 #kindList .option span { padding: 12px 2px; white-space: nowrap; }
 #categoryList input[value="weak"] + span, #categoryList input[value="new"] + span { border-style: dashed; }
 #categoryList input[value="weak"]:checked + span, #categoryList input[value="new"]:checked + span { border-style: solid; }
+.quiz-head { margin-bottom: 10px; }
+.qbar-row { display: flex; align-items: center; gap: 10px; }
+.qbar { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.qbar-fill { height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width .3s; }
+.progress-num { font-weight: bold; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.qinfo-row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.info-btn { background: none; border: none; padding: 4px 0; color: var(--muted); font-size: .95rem; -webkit-tap-highlight-color: transparent; }
+.info-btn .caret { display: inline-block; transition: transform .2s; font-size: .8rem; }
+.info-btn.open .caret { transform: rotate(180deg); }
+.score { color: var(--ok); font-weight: bold; white-space: nowrap; }
+.quiz-detail { color: var(--muted); font-size: .85rem; background: var(--card); border-radius: 8px; padding: 6px 10px; margin-top: 4px; }

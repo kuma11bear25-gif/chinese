@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>中国語単語クイズ</title>
-  <link rel="stylesheet" href="style.css?v=20261129h">
+  <link rel="stylesheet" href="style.css?v=20261129i">
 </head>
 <body>
   <header>
@@ -82,9 +82,16 @@
 
     <!-- クイズ画面 -->
     <section id="quiz" class="hidden">
-      <div class="quiz-top">
-        <span id="progress"></span>
-        <span id="score"></span>
+      <div class="quiz-head">
+        <div class="qbar-row">
+          <div class="qbar"><div id="qbarFill" class="qbar-fill"></div></div>
+          <span id="progressNum" class="progress-num"></span>
+        </div>
+        <div class="qinfo-row">
+          <button id="quizInfoBtn" class="info-btn" aria-expanded="false"><span id="quizTitle"></span> <span class="caret">▾</span></button>
+          <span id="score" class="score"></span>
+        </div>
+        <div id="quizDetail" class="quiz-detail hidden"></div>
       </div>
       <div class="card">
         <div id="question" class="question"></div>
@@ -122,10 +129,10 @@
     </section>
   </main>
 
-  <script src="words.js?v=20261129h"></script>
-  <script src="idioms.js?v=20261129h"></script>
-  <script src="sentences.js?v=20261129h"></script>
-  <script src="phrases.js?v=20261129h"></script>
-  <script src="app.js?v=20261129h"></script>
+  <script src="words.js?v=20261129i"></script>
+  <script src="idioms.js?v=20261129i"></script>
+  <script src="sentences.js?v=20261129i"></script>
+  <script src="phrases.js?v=20261129i"></script>
+  <script src="app.js?v=20261129i"></script>
 </body>
 </html>

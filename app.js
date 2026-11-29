@@ -439,6 +439,12 @@
     if (quiz.learn !== "listen") speak(q.zh);
   };
 
+  // 進捗バー：答え終わった問題の割合
+  const updateBar = () => {
+    const done = quiz.index + (quiz.answered ? 1 : 0);
+    $("qbarFill").style.width = `${(done / quiz.questions.length) * 100}%`;
+  };
+
   const renderQuestion = () => {
     const q = quiz.questions[quiz.index];
     const kind = qKind(q);
@@ -446,9 +452,14 @@
     quiz.answered = false;
 
     // 「1 / 10」が途中で折り返されないよう、番号部分は改行しない要素に入れる
-    $("progress").textContent = `${LEVELS[q.level].label}・${KIND_LABELS[kind]}・${LEARN_LABELS[quiz.learn]}（${STYLE_LABELS[style]}）　`;
-    $("progress").appendChild(el("span", "nowrap", `${quiz.index + 1} / ${quiz.questions.length}`));
-    $("score").textContent = `正解 ${quiz.correct}`;
+    // 上部：進捗バーと「3 / 10」、級・問題タイプ（タップで学習モードなどの詳細を開く）、正解数
+    $("quizTitle").textContent = `${LEVELS[q.level].label}・${KIND_LABELS[kind]}`;
+    const detail = [LEARN_LABELS[quiz.learn], STYLE_LABELS[style]];
+    if (kind === "word") detail.push(`品詞：${catLabel(quiz.cat)}`);
+    $("quizDetail").textContent = detail.join("・");
+    $("progressNum").textContent = `${quiz.index + 1} / ${quiz.questions.length}`;
+    updateBar();
+    $("score").textContent = `○ 正解 ${quiz.correct}`;
 
     setPrompt(q);
     $("pinyin").textContent = "";
@@ -520,7 +531,8 @@
     $("wordStat").textContent = (qKind(q) === "phrase"
       ? `使っている単語：${q.point}\nこのフレーズ：正解 ${s.c}回 / 回答 ${s.a}回`
       : `この単語：正解 ${s.c}回 / 回答 ${s.a}回`);
-    $("score").textContent = `正解 ${quiz.correct}`;
+    $("score").textContent = `○ 正解 ${quiz.correct}`;
+    updateBar();
 
     const fb = $("feedback");
     fb.textContent = ok ? "○ 正解！" : picked === null ? "？ わからない ― 正解を確認しましょう" : "× 不正解";
@@ -550,7 +562,8 @@
         : qKind(q) === "sentence"
         ? `ポイント：${q.point}\nこの文章：わかった ${s.c}回 / 回答 ${s.a}回`
         : `この単語：わかった ${s.c}回 / 回答 ${s.a}回`);
-      $("score").textContent = `正解 ${quiz.correct}`;
+      $("score").textContent = `○ 正解 ${quiz.correct}`;
+    updateBar();
     };
     showStat();
 
@@ -687,6 +700,11 @@
     $("levelList").appendChild(wrap);
   });
   $("homeBtn").addEventListener("click", () => show("menu"));
+  $("quizInfoBtn").addEventListener("click", () => {
+    const open = $("quizDetail").classList.toggle("hidden") === false;
+    $("quizInfoBtn").setAttribute("aria-expanded", String(open));
+    $("quizInfoBtn").classList.toggle("open", open);
+  });
   $("speakBtn").addEventListener("click", () => speak(quiz.questions[quiz.index].zh));
   $("slowBtn").addEventListener("click", () => speak(quiz.questions[quiz.index].zh, 0.55));
   $("nextSetupBtn").addEventListener("click", () => show("setup"));

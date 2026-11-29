@@ -165,3 +165,5 @@ button:disabled { cursor: default; }
 #categoryList .option span { padding: 10px 2px; }
 #categoryList small { white-space: pre-line; }
 #kindList .option span { padding: 12px 2px; white-space: nowrap; }
+#categoryList input[value="weak"] + span, #categoryList input[value="new"] + span { border-style: dashed; }
+#categoryList input[value="weak"]:checked + span, #categoryList input[value="new"]:checked + span { border-style: solid; }

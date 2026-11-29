@@ -30,8 +30,13 @@
       }
     }
   }
+  // cat は品詞のほか、"weak"（苦手＝前回不正解）・"new"（未学習＝未回答）も指定できる
   const wordsOf = (level, cat) =>
-    ALL.filter((w) => w.level === level && (cat === "all" || groupOf(w.cat) === cat));
+    ALL.filter((w) => w.level === level && (
+      cat === "all" ? true
+        : cat === "weak" ? isWeak(w)
+        : cat === "new" ? statOf(w).a === 0
+        : groupOf(w.cat) === cat));
   // フレーズの聞き取り問題（2〜3語の言い回し）
   const PHRS = [];
   const DECOYS = []; // 発音の似たダミー選択肢（出題はされない）
@@ -89,6 +94,12 @@
     if (changed) saveStats();
   })();
   const statOf = (w) => stats[w.key] || { c: 0, a: 0 };
+  // 苦手：前回の回答が不正解（前回の正誤を記録する前のデータは、一度も正解していなければ苦手とみなす）
+  const isWeak = (w) => {
+    const s = statOf(w);
+    if (s.a === 0) return false;
+    return s.l !== undefined ? !s.l : s.c === 0;
+  };
   // l＝前回正解したか、r＝連続正解回数
   const record = (w, correct) => {
     const s = statOf(w);
@@ -170,8 +181,9 @@
   };
 
   // ---------- メニュー ----------
-  const categoryKeys = ["all", ...CATS];
-  const catLabel = (cat) => (cat === "all" ? "すべて" : CATEGORY_LABELS[cat]);
+  // 品詞のあとに「苦手」「未学習」を並べる（3列×3段に収まる）
+  const categoryKeys = ["all", ...CATS, "weak", "new"];
+  const catLabel = (cat) => ({ all: "すべて", weak: "苦手", new: "未学習" }[cat] || CATEGORY_LABELS[cat]);
 
   // 1枚目：級と「単語・フレーズ・文章」
   const renderMenu = () => {
@@ -193,7 +205,8 @@
     // 品詞は単語のときだけ。その級に単語がある品詞だけを表示
     $("categoryBlock").classList.toggle("hidden", kind !== "word");
     const box = $("categoryList");
-    const cats = categoryKeys.filter((cat) => wordsOf(level, cat).length > 0);
+    // 苦手・未学習は0語でも表示する（品詞はその級に単語があるものだけ）
+    const cats = categoryKeys.filter((cat) => cat === "weak" || cat === "new" || wordsOf(level, cat).length > 0);
     let checked = box.querySelector("input:checked")?.value;
     if (!cats.includes(checked)) checked = "all";
     box.innerHTML = "";
@@ -207,7 +220,7 @@
       input.value = cat;
       input.checked = cat === checked;
       const span = el("span", null, catLabel(cat));
-      span.appendChild(el("small", null, `${words.length}語\n正解済 ${mastered}`));
+      span.appendChild(el("small", null, cat === "weak" || cat === "new" ? `${words.length}語` : `${words.length}語\n正解済 ${mastered}`));
       label.append(input, span);
       box.appendChild(label);
     }
@@ -266,6 +279,10 @@
     const count = Number(selected("count"));
     const style = kind === "sentence" ? "self" : selected("style");
     const source = kind === "phrase" ? phrasesOf(level) : kind === "sentence" ? sentencesOf(level) : wordsOf(level, cat);
+    if (source.length === 0) {
+      alert(cat === "weak" ? "苦手な単語はまだありません。" : "未学習の単語はありません。");
+      return;
+    }
     let pool = shuffle(source.filter(isEligible));
     if (pool.length === 0) {
       alert(`正解${hideAfter()}回以上の問題を除くと、出題できる問題がありません。\n「制限なし」にするか、回数を増やしてください。`);

@@ -205,7 +205,7 @@
       input.value = cat;
       input.checked = cat === checked;
       const span = el("span", null, catLabel(cat));
-      span.appendChild(el("small", null, `${words.length}語 / 正解済 ${mastered}`));
+      span.appendChild(el("small", null, `${words.length}語\n正解済 ${mastered}`));
       label.append(input, span);
       box.appendChild(label);
     }

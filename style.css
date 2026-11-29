@@ -163,3 +163,5 @@ button:disabled { cursor: default; }
 .choice.zh-choice { font-size: 1.3rem; }
 #kindList small { white-space: pre-line; }
 #learnList .option span { padding: 12px 2px; white-space: nowrap; }
+#categoryList .option span { padding: 10px 2px; }
+#categoryList small { white-space: pre-line; }

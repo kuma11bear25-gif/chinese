@@ -163,7 +163,12 @@
       sel.appendChild(o);
     }
     for (const v of zhVoices) {
-      const o = el("option", null, `${v.name}（${isMainland(v) ? "中国大陸" : /tw|hant/i.test(v.lang) ? "台湾" : /hk|yue/i.test(v.lang) ? "香港" : v.lang}）`);
+      // 同じ名前の音声が複数あるとき（iPhone の標準・高音質など）は区別できるようにする
+      const same = zhVoices.filter((x) => x.name === v.name);
+      const quality = /premium/i.test(v.voiceURI) ? "・最高音質" : /enhanced/i.test(v.voiceURI) ? "・高音質"
+        : same.length > 1 && same.some((x) => /enhanced|premium/i.test(x.voiceURI)) ? "・標準"
+        : same.length > 1 ? `・${same.indexOf(v) + 1}` : "";
+      const o = el("option", null, `${v.name}（${isMainland(v) ? "中国大陸" : /tw|hant/i.test(v.lang) ? "台湾" : /hk|yue/i.test(v.lang) ? "香港" : v.lang}${quality}）`);
       o.value = v.voiceURI;
       o.selected = zhVoice === v;
       sel.appendChild(o);
@@ -191,13 +196,19 @@
     数: "鼠", // shǔ
     幢: "撞", // zhuàng
   };
+  // 端末の音声が読み間違える単語は、読み上げのときだけ同じ発音の字に置き換える（表示は変えない）
+  const SPEAK_FIX = [
+    ["成绩", "成计"], // chéngjì（jī と読まれることがある）
+  ];
   const speak = (text, rate = 0.85) => {
     if (!("speechSynthesis" in window)) {
       alert("このブラウザは音声読み上げに対応していません。");
       return;
     }
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(SPEAK_AS[text] || text);
+    let say = SPEAK_AS[text] || text;
+    for (const [from, to] of SPEAK_FIX) say = say.split(from).join(to);
+    const u = new SpeechSynthesisUtterance(say);
     u.lang = "zh-CN";
     if (zhVoice) u.voice = zhVoice;
     u.rate = rate;

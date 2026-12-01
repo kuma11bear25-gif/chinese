@@ -131,19 +131,50 @@
   };
 
   // ---------- 音声 ----------
+  // 読み上げ音声：中国大陸の標準語（普通话）の音声を優先する。
+  // 台湾（zh-TW）の音声は 成绩 を chéngjī、垃圾 を lèsè のように台湾の標準で読み、
+  // 香港（zh-HK）は広東語で読むため、大陸の音声が見つかる限り使わない。
+  // 選んだ音声はメニューで変更でき、この端末に保存する。
+  const VOICE_KEY = "zh-vocab-voice";
   let zhVoice = null;
+  let zhVoices = [];
+  const isMainland = (v) => /^(zh|cmn)([-_]hans)?[-_]cn/i.test(v.lang) || /普通话|中国大陆|mandarin.*china/i.test(v.name);
+  const isOtherChinese = (v) => /^(zh|cmn|yue)/i.test(v.lang);
+  const voiceRank = (v) => (isMainland(v) ? 0 : /tw|hant/i.test(v.lang) ? 1 : 2);
   const pickVoice = () => {
     if (!("speechSynthesis" in window)) return;
-    const voices = speechSynthesis.getVoices();
-    zhVoice =
-      voices.find((v) => /zh[-_]CN/i.test(v.lang)) ||
-      voices.find((v) => /^zh/i.test(v.lang)) ||
-      null;
+    zhVoices = speechSynthesis.getVoices()
+      .filter((v) => isMainland(v) || isOtherChinese(v))
+      .sort((a, b) => voiceRank(a) - voiceRank(b));
+    let saved = null;
+    try { saved = localStorage.getItem(VOICE_KEY); } catch (_) { /* 無視 */ }
+    zhVoice = zhVoices.find((v) => v.voiceURI === saved) || zhVoices.find(isMainland) || null;
+    renderVoiceSelect();
   };
-  if ("speechSynthesis" in window) {
-    pickVoice();
-    speechSynthesis.onvoiceschanged = pickVoice;
-  }
+  const renderVoiceSelect = () => {
+    const sel = $("voiceSelect");
+    if (!sel) return;
+    sel.innerHTML = "";
+    // 大陸の音声がないときは「自動」（言語だけ中国大陸を指定し、端末に任せる）を先頭に置く
+    if (!zhVoices.some(isMainland)) {
+      const o = el("option", null, "自動（端末の既定）");
+      o.value = "";
+      o.selected = !zhVoice;
+      sel.appendChild(o);
+    }
+    for (const v of zhVoices) {
+      const o = el("option", null, `${v.name}（${isMainland(v) ? "中国大陸" : /tw|hant/i.test(v.lang) ? "台湾" : /hk|yue/i.test(v.lang) ? "香港" : v.lang}）`);
+      o.value = v.voiceURI;
+      o.selected = zhVoice === v;
+      sel.appendChild(o);
+    }
+    const hasMainland = zhVoices.some(isMainland);
+    const warn = $("voiceWarn");
+    warn.classList.toggle("hidden", hasMainland && (!zhVoice || isMainland(zhVoice)));
+    warn.textContent = hasMainland
+      ? "中国大陸以外の音声は、一部の単語の読み方が異なります（例：成绩 chéngjì → chéngjī）。"
+      : "中国大陸（普通话）の音声が見つかりません。台湾・香港の音声では一部の単語の読み方が異なります（例：成绩 chéngjì → chéngjī）。端末の設定で「中国語（中国大陸）」の音声を追加してください。";
+  };
   // 1文字の多音字は、文脈がないと音声合成が別の読みを選んでしまう
   // （例：长 を zhǎng、教 を jiào と読む）。読み上げのときだけ、
   // 同じ発音で読みが1つしかない漢字に置き換える（画面の表示は変えない）。
@@ -796,6 +827,16 @@
       nextQuestion();
     }
   });
+
+  $("voiceSelect").addEventListener("change", () => {
+    zhVoice = zhVoices.find((v) => v.voiceURI === $("voiceSelect").value) || null;
+    try { localStorage.setItem(VOICE_KEY, $("voiceSelect").value); } catch (_) { /* 無視 */ }
+    renderVoiceSelect();
+    speak("成绩");
+  });
+  pickVoice();
+  // 音声の一覧は後から読み込まれることがあるので、そのたびに選び直す
+  if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = pickVoice;
 
   show("menu");
 })();

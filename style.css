@@ -187,3 +187,6 @@ button:disabled { cursor: default; }
 .example-zh { font-size: 1.15rem; font-weight: bold; }
 .example-py { color: var(--accent); font-size: .9rem; }
 .example-ja { font-size: .9rem; }
+.voice-row { margin-top: 20px; font-size: .9rem; color: var(--muted); }
+.voice-row select { max-width: 100%; margin: 4px 0 0; display: block; width: 100%; }
+.note.warn { color: var(--ng); }

@@ -167,19 +167,41 @@
   const SPEAK_FIX = [
     ["成绩", "成计"], // chéngjì（jī と読まれることがある）
   ];
+  // iPhone・iPad では声を指定せず、言語（zh-CN）だけ指定して端末の普通话の声に任せる
+  // （一覧に出ていても使えない声を指定すると無音になるため）
+  const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const speakNow = (say, rate, voice) => {
+    const u = new SpeechSynthesisUtterance(say);
+    u.lang = "zh-CN";
+    if (voice) u.voice = voice;
+    u.rate = rate;
+    // 声を指定して読み上げが始まらないときは、声を指定せずに読み直す
+    if (voice) {
+      let started = false;
+      u.onstart = () => { started = true; };
+      const retry = () => { if (!started) { started = true; speechSynthesis.cancel(); speakNow(say, rate, null); } };
+      u.onerror = retry;
+      setTimeout(retry, 1500);
+    }
+    speechSynthesis.speak(u);
+  };
   const speak = (text, rate = 0.85) => {
     if (!("speechSynthesis" in window)) {
       alert("このブラウザは音声読み上げに対応していません。");
       return;
     }
-    speechSynthesis.cancel();
     let say = SPEAK_AS[text] || text;
     for (const [from, to] of SPEAK_FIX) say = say.split(from).join(to);
-    const u = new SpeechSynthesisUtterance(say);
-    u.lang = "zh-CN";
-    if (zhVoice) u.voice = zhVoice;
-    u.rate = rate;
-    speechSynthesis.speak(u);
+    const voice = IS_IOS ? null : zhVoice;
+    // 読み上げ中に cancel してすぐ speak すると、iPhone で新しい読み上げが消えることがあるので少し待つ
+    if (speechSynthesis.speaking || speechSynthesis.pending) {
+      speechSynthesis.cancel();
+      setTimeout(() => speakNow(say, rate, voice), 60);
+    } else {
+      speechSynthesis.resume();
+      speakNow(say, rate, voice);
+    }
   };
 
   // ---------- ユーティリティ ----------

@@ -131,54 +131,21 @@
   };
 
   // ---------- 音声 ----------
-  // 読み上げ音声：中国大陸の標準語（普通话）の音声を優先する。
-  // 台湾（zh-TW）の音声は 成绩 を chéngjī、垃圾 を lèsè のように台湾の標準で読み、
-  // 香港（zh-HK）は広東語で読むため、大陸の音声が見つかる限り使わない。
-  // 選んだ音声はメニューで変更でき、この端末に保存する。
-  const VOICE_KEY = "zh-vocab-voice";
+  // 読み上げ音声：常に普通话（中国大陸 zh-CN）の音声を使う。
+  // 台湾華語（zh-TW）は 成绩 を chéngjī と読むなど読み方が異なり、香港（zh-HK）は広東語になるため使わない。
+  // iPhone の「高音質（enhanced/premium）」の声は一覧に出ていても未ダウンロードだと
+  // 無音になることがあるため、標準の声を優先する。
   let zhVoice = null;
-  let zhVoices = [];
-  const isMainland = (v) => /^(zh|cmn)([-_]hans)?[-_]cn/i.test(v.lang) || /普通话|中国大陆|mandarin.*china/i.test(v.name);
-  const isOtherChinese = (v) => /^(zh|cmn|yue)/i.test(v.lang);
-  const voiceRank = (v) => (isMainland(v) ? 0 : /tw|hant/i.test(v.lang) ? 1 : 2);
+  const isMainland = (v) => /^(zh|cmn)([-_]hans)?[-_]cn/i.test(v.lang) || /普通话|中国大陆/i.test(v.name);
   const pickVoice = () => {
     if (!("speechSynthesis" in window)) return;
-    zhVoices = speechSynthesis.getVoices()
-      .filter((v) => isMainland(v) || isOtherChinese(v))
-      .sort((a, b) => voiceRank(a) - voiceRank(b));
-    let saved = null;
-    try { saved = localStorage.getItem(VOICE_KEY); } catch (_) { /* 無視 */ }
-    zhVoice = zhVoices.find((v) => v.voiceURI === saved) || zhVoices.find(isMainland) || null;
-    renderVoiceSelect();
-  };
-  const renderVoiceSelect = () => {
-    const sel = $("voiceSelect");
-    if (!sel) return;
-    sel.innerHTML = "";
-    // 大陸の音声がないときは「自動」（言語だけ中国大陸を指定し、端末に任せる）を先頭に置く
-    if (!zhVoices.some(isMainland)) {
-      const o = el("option", null, "自動（端末の既定）");
-      o.value = "";
-      o.selected = !zhVoice;
-      sel.appendChild(o);
-    }
-    for (const v of zhVoices) {
-      // 同じ名前の音声が複数あるとき（iPhone の標準・高音質など）は区別できるようにする
-      const same = zhVoices.filter((x) => x.name === v.name);
-      const quality = /premium/i.test(v.voiceURI) ? "・最高音質" : /enhanced/i.test(v.voiceURI) ? "・高音質"
-        : same.length > 1 && same.some((x) => /enhanced|premium/i.test(x.voiceURI)) ? "・標準"
-        : same.length > 1 ? `・${same.indexOf(v) + 1}` : "";
-      const o = el("option", null, `${v.name}（${isMainland(v) ? "普通话" : /tw|hant/i.test(v.lang) ? "台湾華語" : /hk|yue/i.test(v.lang) ? "広東語" : v.lang}${quality}）`);
-      o.value = v.voiceURI;
-      o.selected = zhVoice === v;
-      sel.appendChild(o);
-    }
-    const hasMainland = zhVoices.some(isMainland);
-    const warn = $("voiceWarn");
-    warn.classList.toggle("hidden", hasMainland && (!zhVoice || isMainland(zhVoice)));
-    warn.textContent = hasMainland
-      ? "普通话以外の音声は、一部の単語の読み方が異なります（例：成绩 chéngjì → chéngjī）。"
-      : "普通话の音声が見つかりません。台湾華語・広東語の音声では一部の単語の読み方が異なります（例：成绩 chéngjì → chéngjī）。端末の設定で「中国語（中国大陸）」の音声を追加してください。";
+    const mainland = speechSynthesis.getVoices().filter(isMainland);
+    const rank = (v) => (/enhanced|premium/i.test(v.voiceURI) ? 1 : 0) + (v.localService === false ? 2 : 0);
+    mainland.sort((a, b) => rank(a) - rank(b));
+    zhVoice = mainland[0] || null;
+    // 以前の版で保存した音声の選択は使わない
+    try { localStorage.removeItem("zh-vocab-voice"); } catch (_) { /* 無視 */ }
+    $("voiceWarn").classList.toggle("hidden", mainland.length > 0 || speechSynthesis.getVoices().length === 0);
   };
   // 1文字の多音字は、文脈がないと音声合成が別の読みを選んでしまう
   // （例：长 を zhǎng、教 を jiào と読む）。読み上げのときだけ、
@@ -839,12 +806,6 @@
     }
   });
 
-  $("voiceSelect").addEventListener("change", () => {
-    zhVoice = zhVoices.find((v) => v.voiceURI === $("voiceSelect").value) || null;
-    try { localStorage.setItem(VOICE_KEY, $("voiceSelect").value); } catch (_) { /* 無視 */ }
-    renderVoiceSelect();
-    speak("成绩");
-  });
   pickVoice();
   // 音声の一覧は後から読み込まれることがあるので、そのたびに選び直す
   if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = pickVoice;

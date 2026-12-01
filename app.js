@@ -168,7 +168,7 @@
       const quality = /premium/i.test(v.voiceURI) ? "・最高音質" : /enhanced/i.test(v.voiceURI) ? "・高音質"
         : same.length > 1 && same.some((x) => /enhanced|premium/i.test(x.voiceURI)) ? "・標準"
         : same.length > 1 ? `・${same.indexOf(v) + 1}` : "";
-      const o = el("option", null, `${v.name}（${isMainland(v) ? "中国大陸" : /tw|hant/i.test(v.lang) ? "台湾" : /hk|yue/i.test(v.lang) ? "香港" : v.lang}${quality}）`);
+      const o = el("option", null, `${v.name}（${isMainland(v) ? "普通话" : /tw|hant/i.test(v.lang) ? "台湾華語" : /hk|yue/i.test(v.lang) ? "広東語" : v.lang}${quality}）`);
       o.value = v.voiceURI;
       o.selected = zhVoice === v;
       sel.appendChild(o);
@@ -177,8 +177,8 @@
     const warn = $("voiceWarn");
     warn.classList.toggle("hidden", hasMainland && (!zhVoice || isMainland(zhVoice)));
     warn.textContent = hasMainland
-      ? "中国大陸以外の音声は、一部の単語の読み方が異なります（例：成绩 chéngjì → chéngjī）。"
-      : "中国大陸（普通话）の音声が見つかりません。台湾・香港の音声では一部の単語の読み方が異なります（例：成绩 chéngjì → chéngjī）。端末の設定で「中国語（中国大陸）」の音声を追加してください。";
+      ? "普通话以外の音声は、一部の単語の読み方が異なります（例：成绩 chéngjì → chéngjī）。"
+      : "普通话の音声が見つかりません。台湾華語・広東語の音声では一部の単語の読み方が異なります（例：成绩 chéngjì → chéngjī）。端末の設定で「中国語（中国大陸）」の音声を追加してください。";
   };
   // 1文字の多音字は、文脈がないと音声合成が別の読みを選んでしまう
   // （例：长 を zhǎng、教 を jiào と読む）。読み上げのときだけ、

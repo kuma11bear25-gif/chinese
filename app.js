@@ -31,12 +31,14 @@
     }
   }
   // cat は品詞のほか、"weak"（苦手＝前回不正解）・"new"（未学習＝未回答）も指定できる
-  const wordsOf = (level, cat) =>
-    ALL.filter((w) => w.level === level && (
-      cat === "all" ? true
-        : cat === "weak" ? isWeak(w)
-        : cat === "new" ? statOf(w).a === 0
-        : groupOf(w.cat) === cat));
+  // フレーズは groups（使っている単語の品詞の集合）で、単語は自分の品詞で判定する
+  const inCat = (w, cat) =>
+    cat === "all" ? true
+      : cat === "weak" ? isWeak(w)
+      : cat === "new" ? statOf(w).a === 0
+      : w.groups ? w.groups.has(cat)
+      : groupOf(w.cat) === cat;
+  const wordsOf = (level, cat) => ALL.filter((w) => w.level === level && inCat(w, cat));
   // フレーズの聞き取り問題（2〜3語の言い回し）
   const PHRS = [];
   const DECOYS = []; // 発音の似たダミー選択肢（出題はされない）
@@ -48,7 +50,24 @@
       PHRS.push({ level, cat: "phrase", zh, py, ja, point, decoys: ds, key });
     });
   }
-  const phrasesOf = (level) => PHRS.filter((w) => w.level === level);
+  // フレーズの品詞：「使っている単語」のうち、そのフレーズと同じ級の単語の品詞をすべて付ける
+  // （同じ級の単語が2つあれば両方の品詞に入る）。同じ級の単語を使っていないフレーズは「その他」
+  (() => {
+    const byLevel = {};
+    for (const w of ALL) {
+      const m = (byLevel[w.level] = byLevel[w.level] || new Map());
+      if (!m.has(w.zh)) m.set(w.zh, new Set());
+      m.get(w.zh).add(groupOf(w.cat));
+    }
+    for (const p of PHRS) {
+      const m = byLevel[p.level] || new Map();
+      const groups = new Set();
+      for (const part of p.point.split("＋")) m.get(part)?.forEach((g) => groups.add(g));
+      if (groups.size === 0) groups.add("other");
+      p.groups = groups;
+    }
+  })();
+  const phrasesOf = (level, cat = "all") => PHRS.filter((w) => w.level === level && inCat(w, cat));
   // 文章の聞き取り問題（選択肢なしのみ）。以前の文章問題（sent…）と記録が混ざらないよう stc… を使う
   const STCS = [];
   for (const [level, list] of Object.entries(HSK_SENTENCES)) {
@@ -202,16 +221,18 @@
     const level = selected("level");
     const kind = selected("kind");
     $("setupTitle").textContent = `${LEVELS[level].label}・${KIND_LABELS[kind]}`;
-    // 品詞は単語のときだけ。その級に単語がある品詞だけを表示
-    $("categoryBlock").classList.toggle("hidden", kind !== "word");
+    // 品詞は単語・フレーズのとき。その級に問題がある品詞だけを表示
+    $("categoryBlock").classList.toggle("hidden", kind === "sentence");
+    const itemsOf = kind === "phrase" ? phrasesOf : wordsOf;
+    const unit = kind === "phrase" ? "問" : "語";
     const box = $("categoryList");
     // 苦手・未学習は0語でも表示する（品詞はその級に単語があるものだけ）
-    const cats = categoryKeys.filter((cat) => cat === "weak" || cat === "new" || wordsOf(level, cat).length > 0);
+    const cats = categoryKeys.filter((cat) => cat === "weak" || cat === "new" || itemsOf(level, cat).length > 0);
     let checked = box.querySelector("input:checked")?.value;
     if (!cats.includes(checked)) checked = "all";
     box.innerHTML = "";
     for (const cat of cats) {
-      const words = wordsOf(level, cat);
+      const words = itemsOf(level, cat);
       const mastered = words.filter((w) => statOf(w).c > 0).length;
       const label = el("label", "option");
       const input = el("input");
@@ -220,7 +241,7 @@
       input.value = cat;
       input.checked = cat === checked;
       const span = el("span", null, catLabel(cat));
-      span.appendChild(el("small", null, cat === "weak" || cat === "new" ? `${words.length}語` : `${words.length}語\n正解済 ${mastered}`));
+      span.appendChild(el("small", null, cat === "weak" || cat === "new" ? `${words.length}${unit}` : `${words.length}${unit}\n正解済 ${mastered}`));
       label.append(input, span);
       box.appendChild(label);
     }
@@ -258,10 +279,9 @@
   // メニューで選んでいる級・モード・品詞の出題候補（正解回数で除外する前）
   const menuCandidates = () => {
     const level = selected("level");
-    if (selected("kind") === "phrase") return phrasesOf(level);
     if (selected("kind") === "sentence") return sentencesOf(level);
     const cat = document.querySelector('input[name="category"]:checked')?.value || "all";
-    return wordsOf(level, cat);
+    return selected("kind") === "phrase" ? phrasesOf(level, cat) : wordsOf(level, cat);
   };
   const renderPoolNote = () => {
     const all = menuCandidates();
@@ -274,13 +294,13 @@
   const startFromMenu = () => {
     const level = selected("level");
     const kind = selected("kind");
-    const cat = kind === "word" ? selected("category") : "all";
+    const cat = kind === "sentence" ? "all" : selected("category");
     const learn = selected("learn");
     const count = Number(selected("count"));
     const style = kind === "sentence" ? "self" : selected("style");
-    const source = kind === "phrase" ? phrasesOf(level) : kind === "sentence" ? sentencesOf(level) : wordsOf(level, cat);
+    const source = kind === "phrase" ? phrasesOf(level, cat) : kind === "sentence" ? sentencesOf(level) : wordsOf(level, cat);
     if (source.length === 0) {
-      alert(cat === "weak" ? "苦手な単語はまだありません。" : "未学習の単語はありません。");
+      alert(`${cat === "weak" ? "苦手な" : "未学習の"}${KIND_LABELS[kind]}はありません。`);
       return;
     }
     let pool = shuffle(source.filter(isEligible));
@@ -502,7 +522,7 @@
     // 上部：進捗バーと「3 / 10」、級・問題タイプ（タップで学習モードなどの詳細を開く）、正解数
     $("quizTitle").textContent = `${LEVELS[q.level].label}・${KIND_LABELS[kind]}`;
     const detail = [LEARN_LABELS[quiz.learn], STYLE_LABELS[style]];
-    if (kind === "word") detail.push(`品詞：${catLabel(quiz.cat)}`);
+    if (kind !== "sentence") detail.push(`品詞：${catLabel(quiz.cat)}`);
     $("quizDetail").textContent = detail.join("・");
     $("progressNum").textContent = `${quiz.index + 1} / ${quiz.questions.length}`;
     updateBar();

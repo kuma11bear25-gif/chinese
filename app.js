@@ -225,6 +225,8 @@
   const show = (name) => {
     SCREENS.forEach((s) => $(s).classList.toggle("hidden", s !== name));
     $("homeBtn").classList.toggle("hidden", name === "menu");
+    // 問題中・結果画面からは学習モードを選ぶ画面へ、それ以外は最初のメニューへ戻る
+    $("homeBtn").textContent = name === "quiz" || name === "result" ? "← 学習モードへ" : "← メニューへ";
     if (name === "menu") renderMenu();
     if (name === "setup") renderSetup();
     window.scrollTo(0, 0);
@@ -798,7 +800,11 @@
     wrap.append(input, el("span", null, label));
     $("levelList").appendChild(wrap);
   });
-  $("homeBtn").addEventListener("click", () => show("menu"));
+  $("homeBtn").addEventListener("click", () => {
+    const inQuiz = !$("quiz").classList.contains("hidden") || !$("result").classList.contains("hidden");
+    show(inQuiz ? "setup" : "menu");
+  });
+  $("toSetupBtn").addEventListener("click", () => show("setup"));
   $("quizInfoBtn").addEventListener("click", () => {
     const open = $("quizDetail").classList.toggle("hidden") === false;
     $("quizInfoBtn").setAttribute("aria-expanded", String(open));

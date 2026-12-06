@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>中国語単語クイズ</title>
-  <link rel="stylesheet" href="style.css?v=20261205a">
+  <link rel="stylesheet" href="style.css?v=20261206a">
 </head>
 <body>
   <header>
@@ -13,17 +13,10 @@
   </header>
 
   <main>
-    <!-- メニュー画面（1/2）：級と出題内容 -->
+    <!-- メニュー画面（1/2）：級 -->
     <section id="menu">
       <h2>出題レベル</h2>
       <div id="levelList" class="option-grid three"></div>
-
-      <h2>問題タイプ</h2>
-      <div class="option-grid three" id="kindList">
-        <label class="option"><input type="radio" name="kind" value="word" checked><span>単語<small id="kindWord"></small></span></label>
-        <label class="option"><input type="radio" name="kind" value="phrase"><span>フレーズ<small id="kindPhrase"></small></span></label>
-        <label class="option"><input type="radio" name="kind" value="sentence"><span>文章<small id="kindSentence"></small></span></label>
-      </div>
 
       <button id="nextSetupBtn" class="primary">次へ</button>
 
@@ -35,9 +28,16 @@
       </div>
     </section>
 
-    <!-- メニュー画面（2/2）：学習方法 -->
+    <!-- メニュー画面（2/2）：問題タイプと学習方法 -->
     <section id="setup" class="hidden">
       <p id="setupTitle" class="setup-title"></p>
+
+      <h2>問題タイプ</h2>
+      <div class="option-grid three" id="kindList">
+        <label class="option"><input type="radio" name="kind" value="word" checked><span>単語<small id="kindWord"></small></span></label>
+        <label class="option"><input type="radio" name="kind" value="phrase"><span>フレーズ<small id="kindPhrase"></small></span></label>
+        <label class="option"><input type="radio" name="kind" value="sentence"><span>文章<small id="kindSentence"></small></span></label>
+      </div>
 
       <h2>学習モード</h2>
       <div class="option-grid three" id="learnList">
@@ -133,10 +133,10 @@
     </section>
   </main>
 
-  <script src="words.js?v=20261205a"></script>
-  <script src="idioms.js?v=20261205a"></script>
-  <script src="sentences.js?v=20261205a"></script>
-  <script src="phrases.js?v=20261205a"></script>
-  <script src="app.js?v=20261205a"></script>
+  <script src="words.js?v=20261206a"></script>
+  <script src="idioms.js?v=20261206a"></script>
+  <script src="sentences.js?v=20261206a"></script>
+  <script src="phrases.js?v=20261206a"></script>
+  <script src="app.js?v=20261206a"></script>
 </body>
 </html>

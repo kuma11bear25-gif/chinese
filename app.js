@@ -237,23 +237,23 @@
   const categoryKeys = ["all", ...CATS, "weak", "new"];
   const catLabel = (cat) => ({ all: "すべて", weak: "苦手", new: "未学習" }[cat] || CATEGORY_LABELS[cat]);
 
-  // 1枚目：級と「単語・フレーズ・文章」
+  // 1枚目：級
   const renderMenu = () => {
     const level = selected("level");
-    $("kindWord").textContent = `問題数：${wordsOf(level, "all").length}`;
-    $("kindPhrase").textContent = `問題数：${phrasesOf(level).length}`;
-    $("kindSentence").textContent = `問題数：${sentencesOf(level).length}`;
     const totalCorrect = Object.values(stats).reduce((n, s) => n + s.c, 0);
     const totalAnswered = Object.values(stats).reduce((n, s) => n + s.a, 0);
     $("totalStats").textContent = `累計 正解 ${totalCorrect} / 回答 ${totalAnswered}`;
   };
 
-  // 2枚目：学習モード・出題モード・品詞・問題数
+  // 2枚目：問題タイプ・学習モード・出題モード・品詞・問題数
   let styleBeforeSentence = "choice";
   const renderSetup = () => {
     const level = selected("level");
     const kind = selected("kind");
-    $("setupTitle").textContent = `${LEVELS[level].label}・${KIND_LABELS[kind]}`;
+    $("setupTitle").textContent = LEVELS[level].label;
+    $("kindWord").textContent = `問題数：${wordsOf(level, "all").length}`;
+    $("kindPhrase").textContent = `問題数：${phrasesOf(level).length}`;
+    $("kindSentence").textContent = `問題数：${sentencesOf(level).length}`;
     // 品詞は単語・フレーズのとき。その級に問題がある品詞だけを表示
     $("categoryBlock").classList.toggle("hidden", kind === "sentence");
     const itemsOf = kind === "phrase" ? phrasesOf : wordsOf;
@@ -813,6 +813,8 @@
   $("speakBtn").addEventListener("click", () => speak(quiz.questions[quiz.index].zh));
   $("slowBtn").addEventListener("click", () => speak(quiz.questions[quiz.index].zh, 0.55));
   $("nextSetupBtn").addEventListener("click", () => show("setup"));
+  // 問題タイプを変えたら、品詞・出題モードの表示を更新する
+  document.querySelectorAll('input[name="kind"]').forEach((r) => r.addEventListener("change", renderSetup));
   $("nextBtn").addEventListener("click", nextQuestion);
   $("retryBtn").addEventListener("click", () => startQuiz(shuffle(quiz.questions), quiz.settings));
   $("retryMissedBtn").addEventListener("click", () => startQuiz(shuffle(quiz.missed), quiz.settings));

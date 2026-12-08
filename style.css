@@ -256,3 +256,58 @@ body.on-home header, body.on-home #daily { display: none; }
 .recent-card { display: flex; flex-direction: column; align-items: center; padding: 12px 4px; border: none; border-radius: 14px; background: var(--card); -webkit-tap-highlight-color: transparent; }
 .recent-zh { font-size: 1.35rem; font-weight: 800; }
 .recent-py { font-size: .8rem; color: var(--muted); }
+
+/* ---------- ほかの画面もホームと同じデザインに ---------- */
+header { background: var(--bg); color: var(--text); padding: 14px 16px 6px; max-width: 640px; margin: 0 auto; flex-direction: row-reverse; justify-content: flex-end; gap: 12px; }
+header h1 { font-size: 1rem; font-weight: 800; color: var(--muted); }
+header .link-btn { color: var(--text); background: var(--card); border: 2px solid var(--edge); border-radius: 999px; padding: 6px 14px; text-decoration: none; font-weight: 800; box-shadow: 0 2px 0 var(--edge); -webkit-tap-highlight-color: transparent; }
+.daily { background: none; border: none; padding: 4px 16px 0; }
+.daily-row, .daily-bar { max-width: 608px; }
+.daily-row { background: var(--card); border: 2px solid var(--edge); border-bottom: none; border-radius: 14px 14px 0 0; padding: 8px 12px 6px; }
+.daily-bar { margin-top: 0; height: 6px; border-radius: 0 0 6px 6px; background: var(--accent-soft); box-shadow: 0 2px 0 var(--edge); }
+.daily-fill { border-radius: 0 6px 6px 0; }
+main h2 { font-weight: 800; }
+.setup-title { font-size: 1.5rem; font-weight: 800; }
+
+/* 選択ボタン */
+.option span { border: 2px solid var(--edge); border-radius: 16px; box-shadow: 0 3px 0 var(--edge); font-weight: 700; }
+.option input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-dark); }
+.option input:checked + span small { color: #fff; opacity: .9; }
+#categoryList input[value="weak"] + span, #categoryList input[value="new"] + span { background: var(--warm); }
+#categoryList input[value="weak"]:checked + span, #categoryList input[value="new"]:checked + span { background: var(--accent); }
+.check select { border: 2px solid var(--edge); border-radius: 10px; }
+
+/* 大きいボタン */
+.primary { border-radius: 999px; font-weight: 800; box-shadow: 0 5px 0 var(--accent-dark); -webkit-tap-highlight-color: transparent; }
+.primary:active, .start-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--accent-dark); }
+.primary:disabled { opacity: .5; }
+button { border-radius: 14px; }
+
+/* 問題画面 */
+.qbar { height: 10px; border-radius: 5px; background: var(--accent-soft); }
+.qbar-fill { border-radius: 5px; }
+.card { border-radius: 22px; box-shadow: 0 4px 0 var(--edge); }
+.question { font-weight: 800; }
+.speak { border: 2px solid var(--edge); border-radius: 999px; box-shadow: 0 2px 0 var(--edge); font-weight: 700; }
+.choice { border: 2px solid var(--edge); border-radius: 16px; box-shadow: 0 3px 0 var(--edge); font-weight: 700; }
+.choice:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+.choice.correct { box-shadow: 0 3px 0 var(--ok); }
+.choice.wrong { box-shadow: 0 3px 0 var(--ng); }
+.choice.unknown { box-shadow: none; border-color: var(--edge); }
+.choice .sub { font-weight: 500; }
+.examples { border-radius: 18px; box-shadow: 0 3px 0 var(--edge); }
+.quiz-detail { border: 2px solid var(--edge); border-radius: 12px; }
+
+/* 結果画面 */
+#result h2 { text-align: center; }
+.result-score { background: var(--card); border-radius: 22px; box-shadow: 0 4px 0 var(--edge); padding: 18px; font-weight: 800; color: var(--accent); }
+#result h3 { font-weight: 800; }
+.word-table li { border-radius: 14px; box-shadow: 0 2px 0 var(--edge); }
+.row button:not(.primary) { border: 2px solid var(--edge); box-shadow: 0 3px 0 var(--edge); font-weight: 800; border-radius: 999px; }
+
+/* 一覧画面 */
+.tabs button { border: 2px solid var(--edge); border-radius: 999px; padding: 6px 14px; font-weight: 700; box-shadow: 0 2px 0 var(--edge); }
+.tabs button.active { box-shadow: 0 2px 0 var(--accent-dark); }
+.stats-table { border-radius: 16px; box-shadow: 0 3px 0 var(--edge); }
+.stats-table .play { border-radius: 999px; }
+.danger { border: 2px solid var(--edge); border-radius: 999px; font-weight: 700; }

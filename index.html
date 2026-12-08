@@ -4,13 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>中国語単語クイズ</title>
-  <link rel="stylesheet" href="style.css?v=20261206a">
+  <link rel="stylesheet" href="style.css?v=20261208a">
 </head>
 <body>
   <header>
     <h1>中国語単語クイズ</h1>
     <button id="homeBtn" class="link-btn hidden">← メニューへ</button>
   </header>
+  <!-- 今日の学習（全画面の上部に表示） -->
+  <div id="daily" class="daily">
+    <div class="daily-row">
+      <span class="daily-label">今日</span>
+      <span class="daily-item">回答 <b id="dailyAnswered">0</b></span>
+      <label class="daily-item daily-goal-set">目標
+        <select id="dailyGoal" aria-label="1日の目標回答数">
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+          <option value="50" selected>50</option>
+          <option value="100">100</option>
+          <option value="200">200</option>
+        </select>
+      </label>
+      <span class="daily-item">正解 <b id="dailyCorrect">0</b></span>
+    </div>
+    <div class="daily-bar"><div id="dailyFill" class="daily-fill"></div></div>
+  </div>
 
   <main>
     <!-- メニュー画面（1/2）：級 -->
@@ -133,10 +152,10 @@
     </section>
   </main>
 
-  <script src="words.js?v=20261206a"></script>
-  <script src="idioms.js?v=20261206a"></script>
-  <script src="sentences.js?v=20261206a"></script>
-  <script src="phrases.js?v=20261206a"></script>
-  <script src="app.js?v=20261206a"></script>
+  <script src="words.js?v=20261208a"></script>
+  <script src="idioms.js?v=20261208a"></script>
+  <script src="sentences.js?v=20261208a"></script>
+  <script src="phrases.js?v=20261208a"></script>
+  <script src="app.js?v=20261208a"></script>
 </body>
 </html>

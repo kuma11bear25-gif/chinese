@@ -190,3 +190,15 @@ button:disabled { cursor: default; }
 .voice-row { margin-top: 20px; font-size: .9rem; color: var(--muted); }
 .voice-row select { max-width: 100%; margin: 4px 0 0; display: block; width: 100%; }
 .note.warn { color: var(--ng); }
+.daily { background: var(--card); border-bottom: 1px solid var(--border); padding: 6px 16px 0; }
+.daily-row { max-width: 608px; margin: 0 auto; display: flex; align-items: center; gap: 12px; font-size: .9rem; color: var(--muted); flex-wrap: wrap; }
+.daily-label { font-weight: bold; color: var(--text); }
+.daily-item b { color: var(--text); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.daily-goal { margin-left: 1px; }
+.daily-goal-set { margin-left: 0; }
+.daily-goal-set select { font: inherit; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+.daily-bar { max-width: 608px; margin: 6px auto 0; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.daily-fill { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+.daily.achieved .daily-fill { background: var(--ok); }
+.daily.achieved .daily-label::after { content: " 🎉"; color: var(--ok); }
+.daily-row { flex-wrap: nowrap; white-space: nowrap; gap: 10px; }

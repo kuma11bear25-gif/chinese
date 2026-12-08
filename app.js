@@ -120,7 +120,38 @@
     return s.l !== undefined ? !s.l : s.c === 0;
   };
   // l＝前回正解したか、r＝連続正解回数
+  // ---------- 今日の学習（1日の回答数・正解数と目標） ----------
+  // 日付が変わったら0から数え直す。記録と目標はこの端末に保存する
+  const DAILY_KEY = "zh-vocab-daily";
+  const GOAL_KEY = "zh-vocab-daily-goal";
+  const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  let daily = { date: today(), a: 0, c: 0 };
+  try {
+    const saved = JSON.parse(localStorage.getItem(DAILY_KEY));
+    if (saved && saved.date === today()) daily = saved;
+  } catch (_) { /* 無視 */ }
+  const dailyGoal = () => Number($("dailyGoal").value);
+  const renderDaily = () => {
+    if (daily.date !== today()) daily = { date: today(), a: 0, c: 0 };
+    $("dailyAnswered").textContent = daily.a;
+    $("dailyCorrect").textContent = daily.c;
+    const done = daily.a >= dailyGoal();
+    $("dailyFill").style.width = `${Math.min(100, (daily.a / dailyGoal()) * 100)}%`;
+    $("daily").classList.toggle("achieved", done);
+  };
+  const addDaily = (da, dc) => {
+    if (daily.date !== today()) daily = { date: today(), a: 0, c: 0 };
+    daily.a += da;
+    daily.c = Math.max(0, daily.c + dc);
+    try { localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); } catch (_) { /* 無視 */ }
+    renderDaily();
+  };
+
   const record = (w, correct) => {
+    addDaily(1, correct ? 1 : 0);
     const s = statOf(w);
     s.a += 1;
     if (correct) s.c += 1;
@@ -681,6 +712,7 @@
       wrong.addEventListener("click", () => {
         const s = statOf(q);
         s.c = Math.max(0, s.c - 1);
+        addDaily(0, -1);
         s.l = false;
         s.r = 0;
         stats[q.key] = s;
@@ -837,6 +869,15 @@
   });
 
   pickVoice();
+  try {
+    const g = localStorage.getItem(GOAL_KEY);
+    if (g && [...$("dailyGoal").options].some((o) => o.value === g)) $("dailyGoal").value = g;
+  } catch (_) { /* 無視 */ }
+  $("dailyGoal").addEventListener("change", () => {
+    try { localStorage.setItem(GOAL_KEY, $("dailyGoal").value); } catch (_) { /* 無視 */ }
+    renderDaily();
+  });
+  renderDaily();
   // 音声の一覧は後から読み込まれることがあるので、そのたびに選び直す
   if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = pickVoice;
 

@@ -138,6 +138,18 @@
     if (daily.date !== today()) daily = { date: today(), a: 0, c: 0 };
     $("dailyAnswered").textContent = daily.a;
     $("dailyCorrect").textContent = daily.c;
+    $("dailyGoalText").textContent = dailyGoal();
+    // メニューの「本日の目標」カード（円グラフ＝目標に対する回答数の割合）
+    const pct = Math.min(100, Math.round((daily.a / dailyGoal()) * 100));
+    $("todayAnswered").textContent = daily.a;
+    $("todayGoal").textContent = dailyGoal();
+    $("todayCorrect").textContent = daily.c;
+    $("todayRemain").textContent = daily.a >= dailyGoal() ? "🎉 目標達成！" : `あと${dailyGoal() - daily.a}問`;
+    $("ringPct").textContent = `${pct}%`;
+    const circ = 2 * Math.PI * 42;
+    $("ringFill").style.strokeDasharray = `${(circ * pct) / 100} ${circ}`;
+    $("ringFill").style.opacity = pct === 0 ? "0" : "1";
+    $("todayCard").classList.toggle("achieved", daily.a >= dailyGoal());
     const done = daily.a >= dailyGoal();
     $("dailyFill").style.width = `${Math.min(100, (daily.a / dailyGoal()) * 100)}%`;
     $("daily").classList.toggle("achieved", done);
@@ -157,6 +169,7 @@
     if (correct) s.c += 1;
     s.l = correct;
     s.r = correct ? (s.r || 0) + 1 : 0;
+    if (!correct) s.t = Date.now(); // 最後に間違えた時刻（「最近まちがえた単語」用）
     stats[w.key] = s;
     saveStats();
   };
@@ -256,6 +269,8 @@
   const show = (name) => {
     SCREENS.forEach((s) => $(s).classList.toggle("hidden", s !== name));
     $("homeBtn").classList.toggle("hidden", name === "menu");
+    // メニューではタイトル帯と上部の今日の記録を出さず、画面内の「本日の目標」カードで見せる
+    document.body.classList.toggle("on-home", name === "menu");
     // 問題中・結果画面からは学習モードを選ぶ画面へ、それ以外は最初のメニューへ戻る
     $("homeBtn").textContent = name === "quiz" || name === "result" ? "← 学習モードへ" : "← メニューへ";
     if (name === "menu") renderMenu();
@@ -271,10 +286,25 @@
   // 1枚目：級
   const renderMenu = () => {
     const level = selected("level");
-    const totalCorrect = Object.values(stats).reduce((n, s) => n + s.c, 0);
-    const totalAnswered = Object.values(stats).reduce((n, s) => n + s.a, 0);
-    $("totalStats").textContent = `累計 正解 ${totalCorrect} / 回答 ${totalAnswered}`;
+    $("startLabel").textContent = `${LEVELS[level].label}をはじめる`;
+    renderDaily();
+    // 最近まちがえた単語（前回不正解の単語を、間違えた時刻の新しい順に3つ）
+    const recent = recentMissed(3);
+    $("recentBox").classList.toggle("hidden", recent.length === 0);
+    const box = $("recentList");
+    box.innerHTML = "";
+    for (const w of recent) {
+      const b = el("button", "recent-card");
+      b.append(el("span", "recent-zh", w.zh), el("span", "recent-py", w.py));
+      b.title = w.ja;
+      b.addEventListener("click", () => speak(w.zh));
+      box.appendChild(b);
+    }
   };
+  const recentMissed = (n) =>
+    ALL.filter((w) => isWeak(w) && statOf(w).t)
+      .sort((a, b) => statOf(b).t - statOf(a).t)
+      .slice(0, n);
 
   // 2枚目：問題タイプ・学習モード・出題モード・品詞・問題数
   let styleBeforeSentence = "choice";
@@ -713,6 +743,7 @@
         const s = statOf(q);
         s.c = Math.max(0, s.c - 1);
         addDaily(0, -1);
+        s.t = Date.now();
         s.l = false;
         s.r = 0;
         stats[q.key] = s;
@@ -829,7 +860,10 @@
     input.value = lv;
     input.checked = i === 0;
     input.addEventListener("change", renderMenu);
-    wrap.append(input, el("span", null, label));
+    const span = el("span", "level-card");
+    span.append(el("small", "level-hsk", "HSK"), el("b", "level-num", lv), el("small", "level-count", `${wordsOf(lv, "all").length}語`));
+    wrap.className = "option level-option";
+    wrap.append(input, span);
     $("levelList").appendChild(wrap);
   });
   $("homeBtn").addEventListener("click", () => {
@@ -850,7 +884,18 @@
   $("nextBtn").addEventListener("click", nextQuestion);
   $("retryBtn").addEventListener("click", () => startQuiz(shuffle(quiz.questions), quiz.settings));
   $("retryMissedBtn").addEventListener("click", () => startQuiz(shuffle(quiz.missed), quiz.settings));
-  $("listBtn").addEventListener("click", () => { renderList(); show("list"); });
+  $("listBtn").addEventListener("click", () => { listLevel = selected("level"); renderList(); show("list"); });
+  $("statsBtn").addEventListener("click", () => { listLevel = selected("level"); renderList(); show("list"); });
+  // 復習する：最近まちがえた単語（最大10語）を、2画面目で選んでいる学習モード・出題モードで出題
+  $("reviewBtn").addEventListener("click", () => {
+    const words = recentMissed(10);
+    if (words.length === 0) return;
+    startQuiz(shuffle(words), { kind: "word", learn: selected("learn"), style: selected("style"), cat: "weak" });
+  });
+  $("goalBtn").addEventListener("click", () => {
+    const open = $("goalPanel").classList.toggle("hidden") === false;
+    $("goalBtn").setAttribute("aria-expanded", String(open));
+  });
   $("resetBtn").addEventListener("click", () => {
     if (!confirm("すべての正解回数をリセットしますか？")) return;
     stats = {};

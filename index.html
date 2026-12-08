@@ -4,7 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>中国語単語クイズ</title>
-  <link rel="stylesheet" href="style.css?v=20261208a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+  <link rel="stylesheet" href="style.css?v=20261208b">
 </head>
 <body>
   <header>
@@ -16,35 +19,73 @@
     <div class="daily-row">
       <span class="daily-label">今日</span>
       <span class="daily-item">回答 <b id="dailyAnswered">0</b></span>
-      <label class="daily-item daily-goal-set">目標
-        <select id="dailyGoal" aria-label="1日の目標回答数">
-          <option value="10">10</option>
-          <option value="20">20</option>
-          <option value="30">30</option>
-          <option value="50" selected>50</option>
-          <option value="100">100</option>
-          <option value="200">200</option>
-        </select>
-      </label>
+      <span class="daily-item">目標 <b id="dailyGoalText">50</b></span>
       <span class="daily-item">正解 <b id="dailyCorrect">0</b></span>
     </div>
     <div class="daily-bar"><div id="dailyFill" class="daily-fill"></div></div>
   </div>
 
   <main>
-    <!-- メニュー画面（1/2）：級 -->
-    <section id="menu">
-      <h2>出題レベル</h2>
-      <div id="levelList" class="option-grid three"></div>
+    <!-- メニュー画面（1/2）：今日の目標とレベル -->
+    <section id="menu" class="home">
+      <div class="home-head">
+        <div>
+          <p class="home-hello">你好！こんにちは</p>
+          <h2 class="home-title">今日も1問から</h2>
+        </div>
+        <button id="goalBtn" class="icon-btn" aria-label="1日の目標を設定" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+        </button>
+      </div>
+      <div id="goalPanel" class="goal-panel hidden">
+        <label>1日の目標
+          <select id="dailyGoal" aria-label="1日の目標回答数">
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="30">30</option>
+            <option value="50" selected>50</option>
+            <option value="100">100</option>
+            <option value="200">200</option>
+          </select>
+          問
+        </label>
+      </div>
 
-      <button id="nextSetupBtn" class="primary">次へ</button>
+      <div id="todayCard" class="today-card">
+        <div class="ring">
+          <svg viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="42"/><circle id="ringFill" class="ring-fill" cx="50" cy="50" r="42"/></svg>
+          <span id="ringPct" class="ring-pct">0%</span>
+        </div>
+        <div class="today-text">
+          <p class="today-label">本日の目標</p>
+          <p class="today-big">回答 <b id="todayAnswered">0</b><small> / <span id="todayGoal">50</span>問</small></p>
+          <p class="today-sub">正解 <span id="todayCorrect">0</span>　<span id="todayRemain"></span></p>
+        </div>
+      </div>
+
+      <h2 class="sec-title">レベルを選ぶ</h2>
+      <div id="levelList" class="level-grid"></div>
+
+      <button id="nextSetupBtn" class="start-btn"><span class="play-icon">▶</span> <span id="startLabel">はじめる</span></button>
+
+      <div class="two-btns">
+        <button id="listBtn" class="sub-btn">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 4h14v16l-7-4-7 4z"/></svg>
+          単語一覧</button>
+        <button id="statsBtn" class="sub-btn">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 20v-6M12 20V6M18 20v-9"/></svg>
+          正解回数</button>
+      </div>
+
+      <div id="recentBox" class="recent hidden">
+        <div class="recent-head">
+          <span>最近まちがえた単語</span>
+          <button id="reviewBtn" class="link-btn">復習する</button>
+        </div>
+        <div id="recentList" class="recent-list"></div>
+      </div>
 
       <p id="voiceWarn" class="note warn hidden">普通话（中国語・中国大陸）の音声が見つかりません。端末の設定で中国語（中国大陸）の音声を追加してください。</p>
-
-      <div class="menu-footer">
-        <button id="listBtn" class="link-btn">単語・フレーズ・文章一覧／正解回数を見る</button>
-        <span id="totalStats"></span>
-      </div>
     </section>
 
     <!-- メニュー画面（2/2）：問題タイプと学習方法 -->
@@ -152,10 +193,10 @@
     </section>
   </main>
 
-  <script src="words.js?v=20261208a"></script>
-  <script src="idioms.js?v=20261208a"></script>
-  <script src="sentences.js?v=20261208a"></script>
-  <script src="phrases.js?v=20261208a"></script>
-  <script src="app.js?v=20261208a"></script>
+  <script src="words.js?v=20261208b"></script>
+  <script src="idioms.js?v=20261208b"></script>
+  <script src="sentences.js?v=20261208b"></script>
+  <script src="phrases.js?v=20261208b"></script>
+  <script src="app.js?v=20261208b"></script>
 </body>
 </html>

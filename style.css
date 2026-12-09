@@ -325,15 +325,6 @@ body { background: var(--bg); }
 .daily { max-width: 640px; margin: 0 auto; padding: 2px 16px 0; background: none; border: none; }
 .daily .today-card { position: relative; margin-top: 4px; }
 .goal-btn { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; }
-.daily.compact .today-card { padding: 10px 14px; gap: 14px; border-radius: 16px; box-shadow: 0 3px 0 var(--edge); }
-.daily.compact .ring { width: 58px; height: 58px; }
-.daily.compact .ring circle { stroke-width: 12; }
-.daily.compact .ring-pct { font-size: .85rem; }
-.daily.compact .today-label { font-size: .75rem; }
-.daily.compact .today-big { font-size: .95rem; }
-.daily.compact .today-big b { font-size: 1.25rem; }
-.daily.compact .today-sub { font-size: .8rem; }
-.daily.compact .goal-btn { top: 50%; transform: translateY(-50%); width: 36px; height: 36px; }
 .home { padding-top: 0; }
 .home .sec-title:first-child { margin-top: 10px; }
 

@@ -276,8 +276,6 @@
     $("homeBtn").classList.toggle("invisible", name === "menu");
     // メニューではタイトル帯と上部の今日の記録を出さず、画面内の「本日の目標」カードで見せる
     document.body.classList.toggle("on-home", name === "menu");
-    // 2画面目以降は「本日の目標」カードを小さめに表示する
-    $("daily").classList.toggle("compact", name !== "menu");
     // 問題中・結果画面からは学習モードを選ぶ画面へ、それ以外は最初のメニューへ戻る
     $("homeBtn").setAttribute("aria-label", name === "quiz" || name === "result" ? "学習モードへ戻る" : "メニューへ戻る");
     if (name === "menu") renderMenu();

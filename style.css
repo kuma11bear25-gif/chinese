@@ -398,3 +398,10 @@ header.app-bar > :not(.bar-bg) { position: relative; z-index: 1; }
 .gw-wall { fill: var(--accent); }
 .gw-hole { fill: var(--accent-soft); }
 @media (prefers-color-scheme: dark) { .greatwall { opacity: .45; } }
+
+/* 長城をより透かし、下側は背景へなじませる。本日の目標カードは背景に少し重ねる */
+.greatwall { opacity: .3; }
+@media (prefers-color-scheme: dark) { .greatwall { opacity: .28; } }
+.bar-bg { -webkit-mask-image: linear-gradient(#000 55%, transparent 100%); mask-image: linear-gradient(#000 55%, transparent 100%); }
+.daily { position: relative; z-index: 2; margin-top: -34px; }
+.daily.hidden + main { margin-top: -30px; position: relative; z-index: 2; }

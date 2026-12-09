@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261209c">
+  <link rel="stylesheet" href="style.css?v=20261209d">
 </head>
 <body>
   <header class="app-bar">
@@ -127,19 +127,29 @@
         <label class="option"><input type="radio" name="count" value="20"><span>20問</span></label>
         <label class="option"><input type="radio" name="count" value="0"><span>全問</span></label>
       </div>
-      <label class="check"><input type="checkbox" id="weakFirst"> 正解回数の少ない問題を優先する</label>
-      <label class="check">
-        正解
-        <select id="hideAfter">
-          <option value="0">制限なし</option>
-          <option value="1">1回</option>
-          <option value="2">2回</option>
-          <option value="3">3回</option>
-          <option value="5">5回</option>
-          <option value="10">10回</option>
-        </select>
-        以上の問題は出さない
-      </label>
+      <details id="advanced" class="advanced">
+        <summary>
+          <span class="adv-title">詳細設定</span>
+          <span id="advSummary" class="adv-summary"></span>
+        </summary>
+        <div class="adv-body">
+          <label class="adv-row">
+            <span>正解の少ない問題を優先</span>
+            <input type="checkbox" id="weakFirst" class="switch">
+          </label>
+          <label class="adv-row">
+            <span>正解したら出さない</span>
+            <select id="hideAfter">
+              <option value="0">制限なし</option>
+              <option value="1">1回以上</option>
+              <option value="2">2回以上</option>
+              <option value="3">3回以上</option>
+              <option value="5">5回以上</option>
+              <option value="10">10回以上</option>
+            </select>
+          </label>
+        </div>
+      </details>
       <p id="poolNote" class="note"></p>
 
       <button id="startBtn" class="primary">スタート</button>
@@ -198,10 +208,10 @@
     </section>
   </main>
 
-  <script src="words.js?v=20261209c"></script>
-  <script src="idioms.js?v=20261209c"></script>
-  <script src="sentences.js?v=20261209c"></script>
-  <script src="phrases.js?v=20261209c"></script>
-  <script src="app.js?v=20261209c"></script>
+  <script src="words.js?v=20261209d"></script>
+  <script src="idioms.js?v=20261209d"></script>
+  <script src="sentences.js?v=20261209d"></script>
+  <script src="phrases.js?v=20261209d"></script>
+  <script src="app.js?v=20261209d"></script>
 </body>
 </html>

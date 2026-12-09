@@ -384,7 +384,15 @@
     const cat = document.querySelector('input[name="category"]:checked')?.value || "all";
     return selected("kind") === "phrase" ? phrasesOf(level, cat) : wordsOf(level, cat);
   };
+  // 詳細設定の見出しに、今の設定を短く表示する
+  const renderAdvSummary = () => {
+    const parts = [];
+    if ($("weakFirst").checked) parts.push("少ない順");
+    if (hideAfter() > 0) parts.push(`${hideAfter()}回以上は出さない`);
+    $("advSummary").textContent = parts.length ? parts.join("・") : "なし";
+  };
   const renderPoolNote = () => {
+    renderAdvSummary();
     const all = menuCandidates();
     const n = hideAfter();
     $("poolNote").textContent = n === 0
@@ -853,6 +861,12 @@
     const saved = localStorage.getItem(HIDE_KEY);
     if (saved !== null && [...$("hideAfter").options].some((o) => o.value === saved)) $("hideAfter").value = saved;
   } catch (_) { /* 保存できない環境では既定値のまま */ }
+  const WEAK_FIRST_KEY = "zh-vocab-weak-first";
+  try { $("weakFirst").checked = localStorage.getItem(WEAK_FIRST_KEY) === "1"; } catch (_) { /* 無視 */ }
+  $("weakFirst").addEventListener("change", () => {
+    try { localStorage.setItem(WEAK_FIRST_KEY, $("weakFirst").checked ? "1" : "0"); } catch (_) { /* 無視 */ }
+    renderAdvSummary();
+  });
   $("hideAfter").addEventListener("change", () => {
     try { localStorage.setItem(HIDE_KEY, $("hideAfter").value); } catch (_) { /* 無視 */ }
     renderPoolNote();

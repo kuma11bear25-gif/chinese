@@ -346,3 +346,21 @@ body { background: var(--bg); }
 .play-slow:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
 .play { width: 36px; height: 36px; padding: 0 !important; border: none; border-radius: 50% !important; background: var(--accent-soft); color: var(--accent); display: inline-grid; place-items: center; -webkit-tap-highlight-color: transparent; }
 .play:active { background: var(--accent); color: #fff; }
+
+/* ---------- 詳細設定 ---------- */
+.advanced { margin-top: 18px; background: var(--card); border: 2px solid var(--edge); border-radius: 16px; box-shadow: 0 3px 0 var(--edge); }
+.advanced summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 12px 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.advanced summary::-webkit-details-marker { display: none; }
+.advanced summary::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .2s; }
+.advanced[open] summary::after { transform: rotate(180deg); }
+.adv-title { font-weight: 800; white-space: nowrap; flex-shrink: 0; }
+.adv-summary { color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adv-body { border-top: 2px solid var(--edge); padding: 4px 14px 8px; }
+.adv-row > span { line-height: 1.4; }
+.adv-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; font-size: .95rem; }
+.adv-row + .adv-row { border-top: 1px solid var(--edge); }
+.adv-row select { font: inherit; font-weight: 700; padding: 6px 8px; border: 2px solid var(--edge); border-radius: 10px; background: var(--card); color: var(--text); }
+.switch { appearance: none; -webkit-appearance: none; width: 48px; height: 28px; border-radius: 999px; background: var(--edge); position: relative; flex-shrink: 0; cursor: pointer; transition: background .2s; margin: 0; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: left .2s; }
+.switch:checked { background: var(--accent); }
+.switch:checked::after { left: 23px; }

@@ -443,3 +443,4 @@ header.app-bar { height: 96px; background: var(--accent); color: #fff; border-ra
 .gw-near { fill: color-mix(in srgb, var(--accent) 84%, #000); }
 .gw-wall { fill: color-mix(in srgb, var(--accent) 72%, #000); }
 .gw-hole { fill: var(--accent); }
+.two-btns.one { grid-template-columns: 1fr; }

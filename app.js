@@ -136,9 +136,6 @@
   const dailyGoal = () => Number($("dailyGoal").value);
   const renderDaily = () => {
     if (daily.date !== today()) daily = { date: today(), a: 0, c: 0 };
-    $("dailyAnswered").textContent = daily.a;
-    $("dailyCorrect").textContent = daily.c;
-    $("dailyGoalText").textContent = dailyGoal();
     // メニューの「本日の目標」カード（円グラフ＝目標に対する回答数の割合）
     const pct = Math.min(100, Math.round((daily.a / dailyGoal()) * 100));
     $("todayAnswered").textContent = daily.a;
@@ -151,8 +148,6 @@
     $("ringFill").style.opacity = pct === 0 ? "0" : "1";
     $("todayCard").classList.toggle("achieved", daily.a >= dailyGoal());
     const done = daily.a >= dailyGoal();
-    $("dailyFill").style.width = `${Math.min(100, (daily.a / dailyGoal()) * 100)}%`;
-    $("daily").classList.toggle("achieved", done);
   };
   const addDaily = (da, dc) => {
     if (daily.date !== today()) daily = { date: today(), a: 0, c: 0 };
@@ -272,6 +267,8 @@
     $("homeBtn").classList.toggle("invisible", name === "menu");
     // メニューではタイトル帯と上部の今日の記録を出さず、画面内の「本日の目標」カードで見せる
     document.body.classList.toggle("on-home", name === "menu");
+    // 2画面目以降は「本日の目標」カードを小さめに表示する
+    $("daily").classList.toggle("compact", name !== "menu");
     // 問題中・結果画面からは学習モードを選ぶ画面へ、それ以外は最初のメニューへ戻る
     $("homeBtn").setAttribute("aria-label", name === "quiz" || name === "result" ? "学習モードへ戻る" : "メニューへ戻る");
     if (name === "menu") renderMenu();

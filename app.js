@@ -906,7 +906,6 @@
   $("retryBtn").addEventListener("click", () => startQuiz(shuffle(quiz.questions), quiz.settings));
   $("retryMissedBtn").addEventListener("click", () => startQuiz(shuffle(quiz.missed), quiz.settings));
   $("listBtn").addEventListener("click", () => { listLevel = selected("level"); renderList(); show("list"); });
-  $("barStatsBtn").addEventListener("click", () => { listLevel = selected("level"); renderList(); show("list"); });
   $("statsBtn").addEventListener("click", () => { listLevel = selected("level"); renderList(); show("list"); });
   // 復習する：最近まちがえた単語（最大10語）を、2画面目で選んでいる学習モード・出題モードで出題
   $("reviewBtn").addEventListener("click", () => {

@@ -316,7 +316,6 @@ header.app-bar { display: grid; grid-template-columns: 44px 1fr 44px; align-item
 body { background: var(--bg); }
 .app-bar .bar-btn { width: 44px; height: 44px; padding: 0; border: none; background: none; display: grid; place-items: center; color: var(--text); border-radius: 50%; box-shadow: none; -webkit-tap-highlight-color: transparent; }
 .app-bar .bar-btn:active { background: var(--accent-soft); }
-#barStatsBtn { color: var(--accent); }
 .app-title { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.15rem; font-weight: 800; color: var(--text); white-space: nowrap; }
 .app-title .panda { flex-shrink: 0; }
 .invisible { visibility: hidden; }

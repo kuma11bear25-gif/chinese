@@ -142,6 +142,7 @@
     history[daily.date] = { a: daily.a, c: daily.c, g: dailyGoal() };
     try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch (_) { /* 無視 */ }
   };
+  const CHECK_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const renderDaily = () => {
     if (daily.date !== today()) daily = { date: today(), a: 0, c: 0 };
     // メニューの「本日の目標」カード（円グラフ＝目標に対する回答数の割合）
@@ -149,8 +150,15 @@
     $("todayAnswered").textContent = daily.a;
     $("todayGoal").textContent = dailyGoal();
     $("todayCorrect").textContent = daily.c;
-    $("todayRemain").textContent = daily.a >= dailyGoal() ? "🎉 達成！" : `あと${dailyGoal() - daily.a}問`;
-    $("ringPct").textContent = `${pct}%`;
+    // 目標達成：円グラフの中をチェックに、「あと○問」を緑の「✓ 達成」バッジにする
+    const achieved = daily.a >= dailyGoal();
+    if (achieved) {
+      $("todayRemain").innerHTML = `<span class="done-pill">${CHECK_SVG}達成</span>`;
+      $("ringPct").innerHTML = CHECK_SVG.replace(/width="\d+" height="\d+"/, 'width="36" height="36"');
+    } else {
+      $("todayRemain").textContent = `あと${dailyGoal() - daily.a}問`;
+      $("ringPct").textContent = `${pct}%`;
+    }
     const circ = 2 * Math.PI * 42;
     $("ringFill").style.strokeDasharray = `${(circ * pct) / 100} ${circ}`;
     $("ringFill").style.opacity = pct === 0 ? "0" : "1";
@@ -189,7 +197,7 @@
     const [y, m, d] = key.split("-").map(Number);
     const h = history[key];
     $("calDetail").textContent = h && h.a
-      ? `${m}月${d}日：回答 ${h.a}問・正解 ${h.c}問（目標 ${h.g || dailyGoal()}問${h.a >= (h.g || dailyGoal()) ? "・達成🎉" : ""}）`
+      ? `${m}月${d}日：回答 ${h.a}問・正解 ${h.c}問（目標 ${h.g || dailyGoal()}問${h.a >= (h.g || dailyGoal()) ? "・達成✓" : ""}）`
       : `${m}月${d}日：学習なし`;
   };
   const renderCalendar = () => {
@@ -874,7 +882,7 @@
     $("resultScore").textContent = `${quiz.correct} / ${total}（${pct}%）`;
     const ul = $("missedList");
     ul.innerHTML = "";
-    if (quiz.missed.length === 0) ul.appendChild(el("li", null, "全問正解です！🎉"));
+    if (quiz.missed.length === 0) ul.appendChild(el("li", null, "全問正解です！"));
     quiz.missed.forEach((w) => ul.appendChild(renderWordItem(w)));
     $("retryMissedBtn").disabled = quiz.missed.length === 0;
     show("result");

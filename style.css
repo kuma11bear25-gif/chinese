@@ -199,7 +199,6 @@ button:disabled { cursor: default; }
 .daily-bar { max-width: 608px; margin: 6px auto 0; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
 .daily-fill { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
 .daily.achieved .daily-fill { background: var(--ok); }
-.daily.achieved .daily-label::after { content: " 🎉"; color: var(--ok); }
 .daily-row { flex-wrap: nowrap; white-space: nowrap; gap: 10px; }
 
 /* ---------- メニュー（ホーム）画面 ---------- */
@@ -426,3 +425,9 @@ header.app-bar { height: 92px; }
 }
 header.app-bar { height: 80px; }
 .bar-bg { bottom: 14px; }
+
+/* 目標達成（チェック＋達成バッジ） */
+.done-pill { display: inline-flex; align-items: center; gap: 3px; background: var(--ok-soft); color: var(--ok); border-radius: 999px; padding: 1px 9px 1px 6px; font-weight: 800; }
+.today-card.achieved .ring-pct { color: var(--ok); }
+.today-card.achieved .ring-bg { stroke: var(--ok-soft); }
+.ring .ring-pct svg { width: 36px; height: 36px; transform: none; }

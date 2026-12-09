@@ -259,6 +259,15 @@
     return e;
   };
 
+  // 一覧・解説の小さな再生ボタン（線のスピーカーアイコン）
+  const SPEAKER_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+  const playButton = () => {
+    const b = el("button", "play");
+    b.innerHTML = SPEAKER_SVG;
+    b.setAttribute("aria-label", "音声を再生");
+    return b;
+  };
+
   // ---------- 画面切り替え ----------
   const SCREENS = ["menu", "setup", "quiz", "result", "list"];
   const show = (name) => {
@@ -590,7 +599,7 @@
       box.appendChild(el("h3", "examples-title", title));
       for (const x of items) {
         const row = el("div", "example");
-        const play = el("button", "play", "🔊");
+        const play = playButton();
         play.title = "音声を再生";
         play.addEventListener("click", () => speak(x.zh));
         const text = el("div", "example-text");
@@ -821,7 +830,7 @@
     for (const w of items) {
       const s = statOf(w);
       const tr = el("tr");
-      const play = el("button", "play", "🔊");
+      const play = playButton();
       play.title = "音声を再生";
       play.addEventListener("click", () => speak(w.zh));
       const tdPlay = el("td");

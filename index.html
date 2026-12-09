@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261209b">
+  <link rel="stylesheet" href="style.css?v=20261209c">
 </head>
 <body>
   <header class="app-bar">
@@ -161,8 +161,10 @@
       <div class="card">
         <div id="question" class="question"></div>
         <div id="pinyin" class="pinyin"></div>
-        <button id="speakBtn" class="speak" title="音声を再生">🔊 再生</button>
-        <button id="slowBtn" class="speak" title="ゆっくり再生">🐢 ゆっくり</button>
+        <div class="audio-row">
+          <button id="speakBtn" class="play-big" aria-label="音声を再生"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+          <button id="slowBtn" class="play-slow" aria-label="ゆっくり再生"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5c0-4 3-7 7-7s7 3 7 7z"/><path d="M18 15.5c1.5 0 3-.8 3-2.5s-1.2-2.5-2.3-2.5"/><path d="M6.5 15.5v2.5M15 15.5v2.5M3 15.5h16"/><path d="M8 12l2-2.5h2l2 2.5"/></svg><span>ゆっくり</span></button>
+        </div>
         <div id="wordStat" class="word-stat"></div>
       </div>
       <div id="choices" class="choices"></div>
@@ -196,10 +198,10 @@
     </section>
   </main>
 
-  <script src="words.js?v=20261209b"></script>
-  <script src="idioms.js?v=20261209b"></script>
-  <script src="sentences.js?v=20261209b"></script>
-  <script src="phrases.js?v=20261209b"></script>
-  <script src="app.js?v=20261209b"></script>
+  <script src="words.js?v=20261209c"></script>
+  <script src="idioms.js?v=20261209c"></script>
+  <script src="sentences.js?v=20261209c"></script>
+  <script src="phrases.js?v=20261209c"></script>
+  <script src="app.js?v=20261209c"></script>
 </body>
 </html>

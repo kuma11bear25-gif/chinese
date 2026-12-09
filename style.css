@@ -336,3 +336,13 @@ body { background: var(--bg); }
 .daily.compact .goal-btn { top: 50%; transform: translateY(-50%); width: 36px; height: 36px; }
 .home { padding-top: 0; }
 .home .sec-title:first-child { margin-top: 10px; }
+
+/* ---------- 再生ボタン（大きい再生＋小さいゆっくり） ---------- */
+.audio-row { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 10px; }
+.play-big { width: 64px; height: 64px; padding: 0; border: none; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; box-shadow: 0 4px 0 var(--accent-dark); -webkit-tap-highlight-color: transparent; }
+.play-big:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-dark); }
+.play-slow { height: 44px; padding: 0 14px 0 10px; border: 2px solid var(--edge); border-radius: 999px; background: var(--card); color: var(--accent); display: flex; align-items: center; gap: 4px; font-weight: 800; font-size: .85rem; box-shadow: 0 3px 0 var(--edge); -webkit-tap-highlight-color: transparent; }
+.play-slow span { color: var(--text); }
+.play-slow:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+.play { width: 36px; height: 36px; padding: 0 !important; border: none; border-radius: 50% !important; background: var(--accent-soft); color: var(--accent); display: inline-grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+.play:active { background: var(--accent); color: #fff; }

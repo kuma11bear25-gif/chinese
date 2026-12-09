@@ -268,11 +268,12 @@
   const SCREENS = ["menu", "setup", "quiz", "result", "list"];
   const show = (name) => {
     SCREENS.forEach((s) => $(s).classList.toggle("hidden", s !== name));
-    $("homeBtn").classList.toggle("hidden", name === "menu");
+    // メニューでは戻るボタンを隠す（タイトルを中央に保つため場所は残す）
+    $("homeBtn").classList.toggle("invisible", name === "menu");
     // メニューではタイトル帯と上部の今日の記録を出さず、画面内の「本日の目標」カードで見せる
     document.body.classList.toggle("on-home", name === "menu");
     // 問題中・結果画面からは学習モードを選ぶ画面へ、それ以外は最初のメニューへ戻る
-    $("homeBtn").textContent = name === "quiz" || name === "result" ? "← 学習モードへ" : "← メニューへ";
+    $("homeBtn").setAttribute("aria-label", name === "quiz" || name === "result" ? "学習モードへ戻る" : "メニューへ戻る");
     if (name === "menu") renderMenu();
     if (name === "setup") renderSetup();
     window.scrollTo(0, 0);
@@ -885,6 +886,7 @@
   $("retryBtn").addEventListener("click", () => startQuiz(shuffle(quiz.questions), quiz.settings));
   $("retryMissedBtn").addEventListener("click", () => startQuiz(shuffle(quiz.missed), quiz.settings));
   $("listBtn").addEventListener("click", () => { listLevel = selected("level"); renderList(); show("list"); });
+  $("barStatsBtn").addEventListener("click", () => { listLevel = selected("level"); renderList(); show("list"); });
   $("statsBtn").addEventListener("click", () => { listLevel = selected("level"); renderList(); show("list"); });
   // 復習する：最近まちがえた単語（最大10語）を、2画面目で選んでいる学習モード・出題モードで出題
   $("reviewBtn").addEventListener("click", () => {

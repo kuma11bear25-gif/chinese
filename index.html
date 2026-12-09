@@ -3,16 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>中国語単語クイズ</title>
+  <title>HSK 中国語単語学習</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261208c">
+  <link rel="stylesheet" href="style.css?v=20261209a">
 </head>
 <body>
-  <header>
-    <h1>中国語単語クイズ</h1>
-    <button id="homeBtn" class="link-btn hidden">← メニューへ</button>
+  <header class="app-bar">
+    <button id="homeBtn" class="bar-btn" aria-label="戻る">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h1 class="app-title">
+      <svg class="panda" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
+        <circle cx="14" cy="16" r="9" fill="var(--accent)"/>
+        <circle cx="50" cy="16" r="9" fill="var(--accent)"/>
+        <circle cx="32" cy="36" r="23" fill="#fff" stroke="var(--accent)" stroke-width="4"/>
+        <ellipse cx="22" cy="36" rx="6.5" ry="8" fill="var(--accent)" transform="rotate(-20 22 36)"/>
+        <ellipse cx="42" cy="36" rx="6.5" ry="8" fill="var(--accent)" transform="rotate(20 42 36)"/>
+        <circle cx="23" cy="35" r="2.3" fill="#fff"/>
+        <circle cx="41" cy="35" r="2.3" fill="#fff"/>
+        <ellipse cx="32" cy="46" rx="3.5" ry="2.5" fill="var(--accent)"/>
+      </svg>
+      <span>HSK 中国語単語学習</span>
+    </h1>
+    <button id="barStatsBtn" class="bar-btn" aria-label="正解回数を見る">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 20v-5M12 20v-9M18 20V5"/></svg>
+    </button>
   </header>
   <!-- 今日の学習（全画面の上部に表示） -->
   <div id="daily" class="daily">
@@ -193,10 +210,10 @@
     </section>
   </main>
 
-  <script src="words.js?v=20261208c"></script>
-  <script src="idioms.js?v=20261208c"></script>
-  <script src="sentences.js?v=20261208c"></script>
-  <script src="phrases.js?v=20261208c"></script>
-  <script src="app.js?v=20261208c"></script>
+  <script src="words.js?v=20261209a"></script>
+  <script src="idioms.js?v=20261209a"></script>
+  <script src="sentences.js?v=20261209a"></script>
+  <script src="phrases.js?v=20261209a"></script>
+  <script src="app.js?v=20261209a"></script>
 </body>
 </html>

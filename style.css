@@ -208,7 +208,7 @@ button:disabled { cursor: default; }
   :root { --bg: #1b1b1d; --edge: #3a3a3f; --accent: #ff5a6e; --accent-soft: #3a2328; --accent-dark: #c9404f; --warm: #2c2224; }
 }
 body { font-family: "M PLUS Rounded 1c", system-ui, -apple-system, "Hiragino Maru Gothic ProN", "Hiragino Sans", "PingFang SC", sans-serif; }
-body.on-home header, body.on-home #daily { display: none; }
+body.on-home #daily { display: none; }
 .home { padding-top: 8px; }
 .home-head { display: flex; justify-content: space-between; align-items: flex-start; }
 .home-hello { margin: 0; color: var(--muted); font-size: .9rem; letter-spacing: .05em; }
@@ -311,3 +311,13 @@ button { border-radius: 14px; }
 .stats-table { border-radius: 16px; box-shadow: 0 3px 0 var(--edge); }
 .stats-table .play { border-radius: 999px; }
 .danger { border: 2px solid var(--edge); border-radius: 999px; font-weight: 700; }
+
+/* ---------- 上部バー（全画面共通） ---------- */
+header.app-bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 4px; max-width: 640px; margin: 0 auto; padding: 10px 10px 8px; background: var(--bg); color: var(--text); flex-direction: initial; }
+body { background: var(--bg); }
+.app-bar .bar-btn { width: 44px; height: 44px; padding: 0; border: none; background: none; display: grid; place-items: center; color: var(--text); border-radius: 50%; box-shadow: none; -webkit-tap-highlight-color: transparent; }
+.app-bar .bar-btn:active { background: var(--accent-soft); }
+#barStatsBtn { color: var(--accent); }
+.app-title { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.15rem; font-weight: 800; color: var(--text); white-space: nowrap; }
+.app-title .panda { flex-shrink: 0; }
+.invisible { visibility: hidden; }

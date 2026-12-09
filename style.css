@@ -405,3 +405,24 @@ header.app-bar > :not(.bar-bg) { position: relative; z-index: 1; }
 .bar-bg { -webkit-mask-image: linear-gradient(#000 55%, transparent 100%); mask-image: linear-gradient(#000 55%, transparent 100%); }
 .daily { position: relative; z-index: 2; margin-top: -34px; }
 .daily.hidden + main { margin-top: -30px; position: relative; z-index: 2; }
+
+/* 長城はタイトルの後ろに重ね、重なる部分（タイトルの周り）は透かす。目標カードは重ねない */
+header.app-bar { height: 92px; }
+.bar-bg { top: 0; bottom: 0; height: auto; }
+.greatwall { opacity: .4; }
+@media (prefers-color-scheme: dark) { .greatwall { opacity: .35; } }
+.bar-bg {
+  -webkit-mask-image: radial-gradient(ellipse 190px 30px at 50% 38px, rgba(0,0,0,.18) 40%, #000 100%), linear-gradient(#000 70%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(ellipse 190px 30px at 50% 38px, rgba(0,0,0,.18) 40%, #000 100%), linear-gradient(#000 70%, transparent 100%);
+  mask-composite: intersect;
+}
+.daily { margin-top: 0; }
+.daily.hidden + main { margin-top: 0; }
+.bar-bg { top: -24px; bottom: 26px; }
+.bar-bg {
+  -webkit-mask-image: radial-gradient(ellipse 175px 26px at 50% 64px, rgba(0,0,0,.15) 45%, #000 100%), linear-gradient(#000 75%, transparent 100%);
+  mask-image: radial-gradient(ellipse 175px 26px at 50% 64px, rgba(0,0,0,.15) 45%, #000 100%), linear-gradient(#000 75%, transparent 100%);
+}
+header.app-bar { height: 80px; }
+.bar-bg { bottom: 14px; }

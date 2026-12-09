@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261209h">
+  <link rel="stylesheet" href="style.css?v=20261209i">
 </head>
 <body>
   <header class="app-bar">
@@ -42,9 +42,14 @@
             <p class="today-big">回答 <b id="todayAnswered">0</b><small> / <span id="todayGoal">50</span>問</small></p>
             <p class="today-sub">正解 <span id="todayCorrect">0</span>　<span id="todayRemain"></span></p>
           </div>
-          <button id="goalBtn" class="icon-btn goal-btn" aria-label="1日の目標を設定" aria-expanded="false">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-          </button>
+          <div class="card-btns">
+            <button id="goalBtn" class="icon-btn " aria-label="1日の目標を設定" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+            </button>
+            <button id="calBtn" class="icon-btn" aria-label="学習カレンダー" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.3" fill="currentColor" stroke="none"/></svg>
+            </button>
+          </div>
         </div>
         <div id="goalPanel" class="goal-panel hidden">
           <label>1日の目標
@@ -58,6 +63,18 @@
             </select>
             問
           </label>
+        </div>
+        <div id="calPanel" class="cal-panel hidden">
+          <div class="cal-head">
+            <button id="calPrev" class="cal-nav" aria-label="前の月">‹</button>
+            <span id="calTitle"></span>
+            <button id="calNext" class="cal-nav" aria-label="次の月">›</button>
+          </div>
+          <p id="calStreak" class="cal-streak"></p>
+          <div class="cal-grid cal-week"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+          <div id="calGrid" class="cal-grid"></div>
+          <p id="calDetail" class="cal-detail"></p>
+          <p class="cal-legend"><span class="lg done"></span>目標達成　<span class="lg some"></span>学習した日</p>
         </div>
   </div>
 
@@ -206,10 +223,10 @@
     </section>
   </main>
 
-  <script src="words.js?v=20261209h"></script>
-  <script src="idioms.js?v=20261209h"></script>
-  <script src="sentences.js?v=20261209h"></script>
-  <script src="phrases.js?v=20261209h"></script>
-  <script src="app.js?v=20261209h"></script>
+  <script src="words.js?v=20261209i"></script>
+  <script src="idioms.js?v=20261209i"></script>
+  <script src="sentences.js?v=20261209i"></script>
+  <script src="phrases.js?v=20261209i"></script>
+  <script src="app.js?v=20261209i"></script>
 </body>
 </html>

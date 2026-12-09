@@ -134,6 +134,14 @@
     if (saved && saved.date === today()) daily = saved;
   } catch (_) { /* 無視 */ }
   const dailyGoal = () => Number($("dailyGoal").value);
+  // 日ごとの記録（カレンダー用）：{ "2026-12-09": { a: 回答数, c: 正解数, g: その日の目標 } }
+  const HISTORY_KEY = "zh-vocab-history";
+  let history = {};
+  try { history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || {}; } catch (_) { history = {}; }
+  const saveHistory = () => {
+    history[daily.date] = { a: daily.a, c: daily.c, g: dailyGoal() };
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch (_) { /* 無視 */ }
+  };
   const renderDaily = () => {
     if (daily.date !== today()) daily = { date: today(), a: 0, c: 0 };
     // メニューの「本日の目標」カード（円グラフ＝目標に対する回答数の割合）
@@ -141,7 +149,7 @@
     $("todayAnswered").textContent = daily.a;
     $("todayGoal").textContent = dailyGoal();
     $("todayCorrect").textContent = daily.c;
-    $("todayRemain").textContent = daily.a >= dailyGoal() ? "🎉 目標達成！" : `あと${dailyGoal() - daily.a}問`;
+    $("todayRemain").textContent = daily.a >= dailyGoal() ? "🎉 達成！" : `あと${dailyGoal() - daily.a}問`;
     $("ringPct").textContent = `${pct}%`;
     const circ = 2 * Math.PI * 42;
     $("ringFill").style.strokeDasharray = `${(circ * pct) / 100} ${circ}`;
@@ -154,7 +162,58 @@
     daily.a += da;
     daily.c = Math.max(0, daily.c + dc);
     try { localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); } catch (_) { /* 無視 */ }
+    saveHistory();
     renderDaily();
+    if (!$("calPanel").classList.contains("hidden")) renderCalendar();
+  };
+
+  // ---------- 学習カレンダー ----------
+  const dateKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  let calMonth = new Date(); // 表示中の月
+  calMonth.setDate(1);
+  let calSelected = null;
+  const dayState = (key) => {
+    const h = history[key];
+    if (!h || h.a === 0) return "";
+    return h.a >= (h.g || dailyGoal()) ? "done" : "some";
+  };
+  // 今日（未達成なら昨日）からさかのぼって、目標を達成した日が何日続いているか
+  const streak = () => {
+    const d = new Date();
+    if (dayState(dateKey(d)) !== "done") d.setDate(d.getDate() - 1);
+    let n = 0;
+    while (dayState(dateKey(d)) === "done") { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  };
+  const showDayDetail = (key) => {
+    const [y, m, d] = key.split("-").map(Number);
+    const h = history[key];
+    $("calDetail").textContent = h && h.a
+      ? `${m}月${d}日：回答 ${h.a}問・正解 ${h.c}問（目標 ${h.g || dailyGoal()}問${h.a >= (h.g || dailyGoal()) ? "・達成🎉" : ""}）`
+      : `${m}月${d}日：学習なし`;
+  };
+  const renderCalendar = () => {
+    const y = calMonth.getFullYear(), m = calMonth.getMonth();
+    $("calTitle").textContent = `${y}年${m + 1}月`;
+    const s = streak();
+    const studied = Object.keys(history).filter((k) => k.startsWith(`${y}-${String(m + 1).padStart(2, "0")}`) && history[k].a > 0).length;
+    $("calStreak").textContent = `連続達成 ${s}日　・　この月の学習 ${studied}日`;
+    const grid = $("calGrid");
+    grid.innerHTML = "";
+    const first = new Date(y, m, 1).getDay();
+    const days = new Date(y, m + 1, 0).getDate();
+    for (let i = 0; i < first; i++) grid.appendChild(el("span"));
+    const todayKey = today();
+    for (let d = 1; d <= days; d++) {
+      const key = dateKey(new Date(y, m, d));
+      const b = el("button", `cal-day ${dayState(key)}${key === todayKey ? " today" : ""}${key === calSelected ? " selected" : ""}`, String(d));
+      b.addEventListener("click", () => { calSelected = key; renderCalendar(); });
+      grid.appendChild(b);
+    }
+    showDayDetail(calSelected || todayKey);
+    // 未来の月へは進めない
+    const now = new Date();
+    $("calNext").disabled = y > now.getFullYear() || (y === now.getFullYear() && m >= now.getMonth());
   };
 
   const record = (w, correct) => {
@@ -931,6 +990,13 @@
     const open = $("goalPanel").classList.toggle("hidden") === false;
     $("goalBtn").setAttribute("aria-expanded", String(open));
   });
+  $("calBtn").addEventListener("click", () => {
+    const open = $("calPanel").classList.toggle("hidden") === false;
+    $("calBtn").setAttribute("aria-expanded", String(open));
+    if (open) { calMonth = new Date(); calMonth.setDate(1); calSelected = null; renderCalendar(); }
+  });
+  $("calPrev").addEventListener("click", () => { calMonth.setMonth(calMonth.getMonth() - 1); calSelected = null; renderCalendar(); });
+  $("calNext").addEventListener("click", () => { calMonth.setMonth(calMonth.getMonth() + 1); calSelected = null; renderCalendar(); });
   $("resetBtn").addEventListener("click", () => {
     if (!confirm("すべての正解回数をリセットしますか？")) return;
     stats = {};
@@ -955,8 +1021,12 @@
   } catch (_) { /* 無視 */ }
   $("dailyGoal").addEventListener("change", () => {
     try { localStorage.setItem(GOAL_KEY, $("dailyGoal").value); } catch (_) { /* 無視 */ }
+    if (daily.a > 0) saveHistory(); // 今日の目標も記録に反映
     renderDaily();
+    if (!$("calPanel").classList.contains("hidden")) renderCalendar();
   });
+  // 以前の版で記録した今日の分をカレンダーにも入れる
+  if (daily.a > 0 && !history[daily.date]) saveHistory();
   renderDaily();
   // 音声の一覧は後から読み込まれることがあるので、そのたびに選び直す
   if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = pickVoice;

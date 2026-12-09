@@ -431,3 +431,15 @@ header.app-bar { height: 80px; }
 .today-card.achieved .ring-pct { color: var(--ok); }
 .today-card.achieved .ring-bg { stroke: var(--ok-soft); }
 .ring .ring-pct svg { width: 36px; height: 36px; transform: none; }
+
+/* ---------- 上部：赤い看板風（白いタイトル・濃い赤の長城） ---------- */
+header.app-bar { height: 96px; background: var(--accent); color: #fff; border-radius: 0 0 26px 26px; margin-bottom: 12px; }
+.app-title, .app-bar .bar-btn { color: #fff; }
+.app-bar .bar-btn:active { background: rgba(255,255,255,.18); }
+.bar-bg { top: 0; bottom: 0; -webkit-mask-image: none; mask-image: none; }
+.greatwall { opacity: 1; }
+@media (prefers-color-scheme: dark) { .greatwall { opacity: 1; } }
+.gw-far { fill: color-mix(in srgb, var(--accent) 90%, #000); }
+.gw-near { fill: color-mix(in srgb, var(--accent) 84%, #000); }
+.gw-wall { fill: color-mix(in srgb, var(--accent) 72%, #000); }
+.gw-hole { fill: var(--accent); }

@@ -596,11 +596,25 @@
       .slice(0, EXAMPLE_COUNT);
     return { phrases, sentences };
   };
+  // フレーズの解説：「使っている単語」を単語リストから引く（同じ級を優先、なければ下の級から）。
+  // 文章例は、そのフレーズを含む文章（同じ級を優先）
+  const phraseExamplesOf = (p) => {
+    const near = byLevelNear(Number(p.level));
+    const words = [];
+    for (const part of p.point.split("＋")) {
+      const hit = ALL.filter((w) => w.zh === part).sort(near)[0];
+      if (hit && !words.includes(hit)) words.push(hit);
+    }
+    const sentences = STCS.filter((s) => s.zh.includes(p.zh)).sort(near).slice(0, EXAMPLE_COUNT);
+    return { phrases: words, sentences };
+  };
   const renderExamples = (q) => {
     const box = $("examples");
     box.innerHTML = "";
-    if (qKind(q) !== "word") return;
-    const { phrases, sentences } = examplesOf(q);
+    const kind = qKind(q);
+    if (kind === "sentence") return;
+    // 単語：フレーズ例・文章例／フレーズ：使っている単語の解説・文章例
+    const { phrases, sentences } = kind === "phrase" ? phraseExamplesOf(q) : examplesOf(q);
     if (phrases.length + sentences.length === 0) return;
     const section = (title, items) => {
       if (items.length === 0) return;
@@ -616,7 +630,7 @@
         box.appendChild(row);
       }
     };
-    section("フレーズ例", phrases);
+    section(kind === "phrase" ? "使っている単語" : "フレーズ例", phrases);
     section("文章例", sentences);
     box.classList.remove("hidden");
   };
@@ -706,7 +720,7 @@
     revealAnswer(q);
     const s = statOf(q);
     $("wordStat").textContent = (qKind(q) === "phrase"
-      ? `使っている単語：${q.point}\nこのフレーズ：正解 ${s.c}回 / 回答 ${s.a}回`
+      ? `このフレーズ：正解 ${s.c}回 / 回答 ${s.a}回`
       : `この単語：正解 ${s.c}回 / 回答 ${s.a}回`);
     $("score").textContent = `○ 正解 ${quiz.correct}`;
     updateBar();
@@ -735,7 +749,7 @@
     const showStat = () => {
       const s = statOf(q);
       $("wordStat").textContent = (qKind(q) === "phrase"
-        ? `使っている単語：${q.point}\nこのフレーズ：わかった ${s.c}回 / 回答 ${s.a}回`
+        ? `このフレーズ：わかった ${s.c}回 / 回答 ${s.a}回`
         : qKind(q) === "sentence"
         ? `ポイント：${q.point}\nこの文章：わかった ${s.c}回 / 回答 ${s.a}回`
         : `この単語：わかった ${s.c}回 / 回答 ${s.a}回`);

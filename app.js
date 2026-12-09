@@ -343,8 +343,8 @@
     $("homeBtn").classList.toggle("invisible", name === "menu");
     // メニューではタイトル帯と上部の今日の記録を出さず、画面内の「本日の目標」カードで見せる
     document.body.classList.toggle("on-home", name === "menu");
-    // 問題画面では「本日の目標」カードを出さない（問題を画面の上に見せるため）
-    $("daily").classList.toggle("hidden", name === "quiz");
+    // 問題画面・一覧画面では「本日の目標」カードを出さない
+    $("daily").classList.toggle("hidden", name === "quiz" || name === "list");
     // 問題中・結果画面からは学習モードを選ぶ画面へ、それ以外は最初のメニューへ戻る
     $("homeBtn").setAttribute("aria-label", name === "quiz" || name === "result" ? "学習モードへ戻る" : "メニューへ戻る");
     if (name === "menu") renderMenu();

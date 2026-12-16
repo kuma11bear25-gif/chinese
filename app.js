@@ -70,7 +70,7 @@
   const phrasesOf = (level, cat = "all") => PHRS.filter((w) => w.level === level && inCat(w, cat));
   // 文章の聞き取り問題（選択肢なしのみ）。以前の文章問題（sent…）と記録が混ざらないよう stc… を使う
   // 3〜5級は文章を作り直したので、以前の正解回数と混ざらないよう記録のキーを変える
-  const STC_KEY_PREFIX = { 3: "stc3v2", 4: "stc4v2", 5: "stc5v2", 6: "stc6v2" };
+  const STC_KEY_PREFIX = { 1: "stc1v2", 2: "stc2v2", 3: "stc3v2", 4: "stc4v2", 5: "stc5v2", 6: "stc6v2" };
   const STCS = [];
   for (const [level, list] of Object.entries(HSK_SENTENCES)) {
     list.forEach(([zh, py, ja, point], i) => {
@@ -102,8 +102,8 @@
     const byZh = new Map(ALL.map((w) => [w.zh, w]));
     let changed = false;
     for (const oldKey of Object.keys(stats)) {
-      // 作り直す前の3〜5級の文章の記録は消す
-      if (/^stc[3456]:/.test(oldKey)) { delete stats[oldKey]; changed = true; continue; }
+      // 作り直す前の文章の記録は消す
+      if (/^stc[1-6]:/.test(oldKey)) { delete stats[oldKey]; changed = true; continue; }
       if (/^(hsk|sent|phr|stc)/.test(oldKey)) continue;
       const zh = oldKey.split(":").pop();
       const w = byZh.get(zh);

@@ -680,13 +680,55 @@
     const sentences = STCS.filter((s) => s.zh.includes(p.zh)).sort(near).slice(0, EXAMPLE_COUNT);
     return { phrases: words, sentences };
   };
+  // 文章の解説：使っているフレーズ（文章の point）と、文中の同じ級の単語。
+  // 単語はその級までの単語で最長一致して区切る（上の級の語で区切ると「三个人」→「个人」のような誤りが出る）。
+  // 「的・了・我」のような1級の基本語は、1・2級の文章では出さない
+  const BASIC_WORDS = new Set("的 了 吗 呢 是 不 很 都 我 你 他 她 我们 在 和 有 这 那 个 一 二 三 四 五 六 七 八 九 十 没 太 会 能 想 去 来 好 大 小 多 少 点 些 吧 也 就 还 要 着 得 两 它 您 每 给 让".split(" "));
+  const SENTENCE_WORD_COUNT = 6;
+  const dictUpTo = {};
+  const dictOf = (lv) => {
+    if (dictUpTo[lv]) return dictUpTo[lv];
+    const m = new Map();
+    for (const w of ALL) {
+      if (Number(w.level) > lv) continue;
+      const cur = m.get(w.zh);
+      if (!cur || Number(w.level) < Number(cur.level)) m.set(w.zh, w);
+    }
+    const maxLen = Math.max(...[...m.keys()].map((k) => k.length));
+    return (dictUpTo[lv] = { m, maxLen });
+  };
+  const sentenceExamplesOf = (s) => {
+    const lv = Number(s.level);
+    const phrases = [];
+    for (const part of s.point.split("／")) {
+      const hit = PHRS.filter((p) => p.zh === part).sort(byLevelNear(lv))[0];
+      if (hit && !phrases.includes(hit)) phrases.push(hit);
+    }
+    const { m, maxLen } = dictOf(lv);
+    const words = [];
+    const text = s.zh;
+    for (let i = 0; i < text.length;) {
+      let hit = null;
+      for (let k = Math.min(maxLen, text.length - i); k >= 1; k--) {
+        const w = m.get(text.substr(i, k));
+        if (w) { hit = w; break; }
+      }
+      if (!hit) { i++; continue; }
+      i += hit.zh.length;
+      if (Number(hit.level) !== lv || words.includes(hit)) continue;
+      if (lv <= 2 && BASIC_WORDS.has(hit.zh)) continue;
+      words.push(hit);
+    }
+    return { phrases, words: words.slice(0, SENTENCE_WORD_COUNT) };
+  };
   const renderExamples = (q) => {
     const box = $("examples");
     box.innerHTML = "";
     const kind = qKind(q);
-    if (kind === "sentence") return;
-    // 単語：フレーズ例・文章例／フレーズ：使っている単語の解説・文章例
-    const { phrases, sentences } = kind === "phrase" ? phraseExamplesOf(q) : examplesOf(q);
+    // 単語：フレーズ例・文章例／フレーズ：使っている単語の解説・文章例／文章：使っているフレーズ・単語
+    const { phrases, sentences } = kind === "phrase" ? phraseExamplesOf(q)
+      : kind === "sentence" ? (({ phrases: p, words }) => ({ phrases: p, sentences: words }))(sentenceExamplesOf(q))
+      : examplesOf(q);
     if (phrases.length + sentences.length === 0) return;
     const section = (title, items) => {
       if (items.length === 0) return;
@@ -702,8 +744,13 @@
         box.appendChild(row);
       }
     };
-    section(kind === "phrase" ? "使っている単語" : "フレーズ例", phrases);
-    section("文章例", sentences);
+    if (kind === "sentence") {
+      section("使っているフレーズ", phrases);
+      section(`使っている単語（HSK${q.level}級）`, sentences);
+    } else {
+      section(kind === "phrase" ? "使っている単語" : "フレーズ例", phrases);
+      section("文章例", sentences);
+    }
     box.classList.remove("hidden");
   };
 
